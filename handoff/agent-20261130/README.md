@@ -6,13 +6,21 @@ This handoff preserves knowledge from the current working checkout and the local
 available later Finance continuation history. Steve ran the finalization script:
 the complete working checkpoint is committed at
 `906a9b618f81fb9eee45df64d7218ce83fdf4754` (96 files). The working tree was clean
-when subsequently inspected, before the fetch-script and handoff updates below.
+when subsequently inspected. The fetch-script and handoff updates were then
+committed at `77dc9db6992d5076dd3a28c4d7a01ae7d5898932`. Steve's terminal
+successfully fetched all branches and tags from the only configured remote,
+`origin`. Three local branches were preserved: `codex/finance-budget-management`
+is open in another worktree, and `codex/journal-release-blockers` and
+`fix/remember-tfa-browser-30-days` contain local commits. Their remote content
+was still downloaded. This session subsequently checked a clean working tree
+before adding the output-message fixes documented below.
 **Preparation is incomplete:** the requested imported
 `naaseh-handoff/handoff/agent-handoff-20261130` ref is absent. Its
 `handoff/NAASEH_AGENT_HANDOFF.md` has not been read or synthesized. Do not mistake
 the November 22 handoff for that missing November 30 source.
 
-The shell cannot resolve github.com. The connected GitHub account also could not
+The agent's earlier shell request could not resolve github.com; Steve's terminal
+has since fetched successfully. The connected GitHub account also could not
 read `handoff/agent-handoff-20261130` in stevekessler/naaseh. This is a retrieval
 limitation, not evidence that the source does not exist elsewhere.
 
@@ -23,9 +31,11 @@ other remote branches in their separate remote namespaces. Only `origin` is
 configured here; fetching cannot discover another remote or import a bundle.
 The connected GitHub branch search returned no `agent-handoff` branch in
 `stevekessler/naaseh`. The prefix `naaseh-handoff/` may identify a remote used in
-another checkout; its URL or the original bundle is still needed. These latest
-script/document changes need a further commit because this session cannot write
-`.git`; `git fetch --all --tags` was also blocked at `.git/FETCH_HEAD`.
+another checkout; its URL or the original bundle is still needed. The latest
+changes skip branches open in any worktree before attempting updates and suppress
+Git's generic fatal message for the expected missing-ref check. These message
+fixes and this status update need a further commit because this session cannot
+write `.git`; the agent's fetch was also blocked at `.git/FETCH_HEAD`.
 
 Run `sh scripts/finalize-agent-handoff.sh [imported-ref]` from a terminal with Git
 write access to checkpoint all pending files and, when the ref is available,

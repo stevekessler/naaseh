@@ -22,7 +22,7 @@ fi
 printf 'Working checkpoint: %s\n' "$(git rev-parse HEAD)"
 
 source_ref=${1:-naaseh-handoff/handoff/agent-handoff-20261130}
-if ! source_commit=$(git rev-parse --verify --end-of-options "$source_ref^{commit}"); then
+if ! source_commit=$(git rev-parse --verify --quiet --end-of-options "$source_ref^{commit}"); then
   printf 'Checkpoint saved; imported ref is missing: %s\n' "$source_ref" >&2
   printf 'Import that ref, then rerun this script. No push was performed.\n' >&2
   exit 2

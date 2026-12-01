@@ -59,6 +59,13 @@ while IFS= read -r remote_ref; do
     continue
   fi
 
+  worktree_path=$(git for-each-ref --format='%(worktreepath)' "$local_ref")
+  if [ -n "$worktree_path" ]; then
+    printf 'Preserved branch open in another worktree: %s (remote content downloaded)\n' "$branch"
+    skipped=$((skipped + 1))
+    continue
+  fi
+
   upstream=$(git for-each-ref --format='%(upstream)' "$local_ref")
   if [ -n "$upstream" ] && [ "$upstream" != "$remote_ref" ]; then
     printf 'Skipped branch tracking another upstream: %s\n' "$branch"
