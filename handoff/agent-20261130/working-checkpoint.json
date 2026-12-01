@@ -1,0 +1,480 @@
+{
+  "captured_on": "2026-11-30 America/Denver",
+  "branch": "codex/finance-016-upcoming-expenses",
+  "refs": {
+    "HEAD": "0855a36fadc50679e68d67513f90910fa1d50ce7",
+    "origin/main": "bfd41d090a535d33c4145b955a8aa651519b8ee1",
+    "codex/finance-continuation-20261122": "ff3711006281f656bbe2c0e207be35ec3ce33873",
+    "codex/finance-016-second-computer": "3b5a7b58f192fd6051cef8ec35160de78f80633c",
+    "codex/finance-016-spend-report": "913e40abd5af31f68bfdef306aede0843ec77859",
+    "codex/finance-016-forecast": "42bc68da4f08911fdf914b08bda38711a6d78eaa"
+  },
+  "scope": "Pending files before this handoff was authored; hashes describe the original working files, not a committed snapshot.",
+  "pending_files": [
+    {
+      "path": "apps/api/src/finance/dashboard-preference-handler.ts",
+      "bytes": 2127,
+      "sha256": "fe6d5c0cf107167701b654330247d07c85c1df25bc34ea5563d2588275a39266"
+    },
+    {
+      "path": "apps/api/src/finance/dashboard-preference-service.ts",
+      "bytes": 7877,
+      "sha256": "2bfe6ca764847f3155da6a2b4ddcac3123d48377f1185c632668acd84b5cf42d"
+    },
+    {
+      "path": "apps/api/src/finance/dynamo-repository.ts",
+      "bytes": 79687,
+      "sha256": "d170d58d4b197367a1eabe15ecb74e8ef02741938b08e0b936c7bfecc5d91302"
+    },
+    {
+      "path": "apps/api/src/finance/handler.ts",
+      "bytes": 25096,
+      "sha256": "64cecfbcb2fd041c9d14325282c348d130c427cdd7659c38645587e68e39f3e4"
+    },
+    {
+      "path": "apps/api/src/finance/handlers.ts",
+      "bytes": 65665,
+      "sha256": "1445bdec3c496ea5837eabaa8ea81d18d4e3b9313b2d296db56b0cbf30a961c4"
+    },
+    {
+      "path": "apps/api/src/finance/mutation-intent.ts",
+      "bytes": 1162,
+      "sha256": "7eb7a10c70e55527c9bef3770c35629baddd47d22c9c4e6eaba1a808dc7121d3"
+    },
+    {
+      "path": "apps/api/src/finance/read-repository.ts",
+      "bytes": 23906,
+      "sha256": "30865e2ef7650a239d9970eb366d723da22af51292cf1731fc9c09730f37b43e"
+    },
+    {
+      "path": "apps/api/src/finance/repository.ts",
+      "bytes": 29762,
+      "sha256": "7411d14705fbe5895bc9aff7934bc8403fb73998c3f72dc70370c56a472799e9"
+    },
+    {
+      "path": "apps/api/src/finance/sync-replay.ts",
+      "bytes": 13387,
+      "sha256": "f346fe823e496a89fd3bcdad2ee86b031b4bc05ec1702f752eb616e6af651a51"
+    },
+    {
+      "path": "apps/api/src/finance/sync-source-guard.ts",
+      "bytes": 18758,
+      "sha256": "6d7603332ffef718878fc91a7d67fca4aa2b2c27f4c799f9185b66eca5025317"
+    },
+    {
+      "path": "apps/api/src/finance/task-link-service.ts",
+      "bytes": 16676,
+      "sha256": "0b67a81495901c17ca06b97ab0fe0162c6b352fb2c798e15af676bd66f2f00c5"
+    },
+    {
+      "path": "apps/api/src/sync/handler.ts",
+      "bytes": 45642,
+      "sha256": "01fb513896c14b5b58d699463e102e3ecda717000c612de51ac371b1bc89d368"
+    },
+    {
+      "path": "apps/api/src/sync/sync-service.ts",
+      "bytes": 11735,
+      "sha256": "7184d827f7a57fbe58d8ae622ba09d06be49561230ddbb77da316339c409435f"
+    },
+    {
+      "path": "apps/apple/Naaseh.xcodeproj/project.pbxproj",
+      "bytes": 34844,
+      "sha256": "881f32a8988a5a09650040b7eb93cbc7383eb9def4d2b8d37a1fd91f91feea67"
+    },
+    {
+      "path": "apps/web/src/app/App.tsx",
+      "bytes": 81386,
+      "sha256": "cc10e306665a945e79e79329a2fad0ffcf97b85d63f22af24c093dec20989a09"
+    },
+    {
+      "path": "apps/web/src/db/finance-repository.ts",
+      "bytes": 42731,
+      "sha256": "04892b599214207d003a576dc51531bbcad128d0dfad21a323a18c1d23e74bfe"
+    },
+    {
+      "path": "apps/web/src/db/task-repository.ts",
+      "bytes": 14668,
+      "sha256": "f53efd4977e4a2946b6b1a396d0713142c1a41085d528c395724edce2f7c5ad3"
+    },
+    {
+      "path": "apps/web/src/features/auth/session.ts",
+      "bytes": 2615,
+      "sha256": "18409226bd98503f6de2bf6ff9ca67d68a455d46627798b5133c1241223a9e06"
+    },
+    {
+      "path": "apps/web/src/features/finance/FinanceLandingPage.tsx",
+      "bytes": 11588,
+      "sha256": "fed54c6966b6cff109b5ecc0dcbbdd71fe2030f3daddef186fcf9ce7a482707c"
+    },
+    {
+      "path": "apps/web/src/features/finance/RelatedFinanceTasks.tsx",
+      "bytes": 1132,
+      "sha256": "4b042ef55598907cffa3bac1af538cb8f88ba9c31b3231e45d7cf347891e9f10"
+    },
+    {
+      "path": "apps/web/src/features/finance/accounts/FinanceAccountDetail.tsx",
+      "bytes": 21574,
+      "sha256": "be1c256943804c05e79e9dfcd225c112a376a7aa57a8f6f3c6826434c00be167"
+    },
+    {
+      "path": "apps/web/src/features/finance/budgets/CreateFinancialTask.tsx",
+      "bytes": 2763,
+      "sha256": "dbcc0c2c70cec67bf0f0cd8d6267272a0ccb8b81245285492a630e0abc9c31ed"
+    },
+    {
+      "path": "apps/web/src/features/finance/budgets/FinanceBudgetDetail.tsx",
+      "bytes": 14944,
+      "sha256": "4002620117e3e87ccb52fda98ed20e9395cf625ea868226366e0527021e88c36"
+    },
+    {
+      "path": "apps/web/src/features/finance/catalog/FinanceCategoryManager.tsx",
+      "bytes": 7444,
+      "sha256": "079c2f0a59710c4330f7bd04e73967c7151b2878b0bb32a4884f4b3f698c9e0c"
+    },
+    {
+      "path": "apps/web/src/features/finance/catalog/FinanceMerchantDetail.tsx",
+      "bytes": 10044,
+      "sha256": "94467c8995fe314a8e8d8eb58683e8b3dfacb216f875119f16ad68a192516568"
+    },
+    {
+      "path": "apps/web/src/features/finance/dashboard/AccountBalancesWidget.tsx",
+      "bytes": 2003,
+      "sha256": "f2b544b1a22ef022d7783f9b941d6516b3b01b88043e5237f3f8a9113fb259c7"
+    },
+    {
+      "path": "apps/web/src/features/finance/dashboard/DashboardFlagControl.tsx",
+      "bytes": 7709,
+      "sha256": "6890b6eff82a556262791eb6d583204ed13b21687622e589efa521ee451cd66e"
+    },
+    {
+      "path": "apps/web/src/features/finance/dashboard/FinanceDashboardPage.tsx",
+      "bytes": 4174,
+      "sha256": "1aa01a306bbf41ac60a0b27bde94402e1c80ced5b557d0a723528d4364cca548"
+    },
+    {
+      "path": "apps/web/src/features/finance/dashboard/UpcomingExpensesWidget.tsx",
+      "bytes": 3636,
+      "sha256": "621a3e27d88df240e0027c06481f599c581de4a95b684235688eaff33df5cbcc"
+    },
+    {
+      "path": "apps/web/src/features/finance/transactions/FinanceTransactionsPage.tsx",
+      "bytes": 18615,
+      "sha256": "137a1743039afed0d99a97b9ce14a1105b9ddf33b84e8b998161faf93f8ef65c"
+    },
+    {
+      "path": "apps/web/src/features/finance/transactions/TransactionDetail.tsx",
+      "bytes": 14189,
+      "sha256": "12626001b929f172839f27b0023f4f2d77355a9fe63eba4a9838e7ca232bb442"
+    },
+    {
+      "path": "apps/web/src/features/finance/upcoming/UpcomingExpenseDetail.tsx",
+      "bytes": 7797,
+      "sha256": "5aec8ff99933ee8ea71db668dd477eea71f251c30acecfd1b95043c7b8618648"
+    },
+    {
+      "path": "apps/web/src/features/finance/upcoming/UpcomingExpensesWorkspace.tsx",
+      "bytes": 11534,
+      "sha256": "dd5c11414bb5078aeac0cee97ab77400d7f5b0baa56d10f20f4fa45711a85e95"
+    },
+    {
+      "path": "apps/web/src/features/postit/PostItBoard.tsx",
+      "bytes": 3865,
+      "sha256": "70db9f3fe28f554d0cc818757700fbafccba3798cf5a0ff2273dba0bff439782"
+    },
+    {
+      "path": "apps/web/src/features/postit/PostItFieldSettings.tsx",
+      "bytes": 4032,
+      "sha256": "50aef668c51a7846449485f384941b1c90894ea25f2e5ba568b0e856f785f6e9"
+    },
+    {
+      "path": "apps/web/src/features/postit/PostItNote.tsx",
+      "bytes": 5251,
+      "sha256": "c9ddf9a2e9dc10ad595750a3f97e00c448673047a3557bfeee67838aca638bd3"
+    },
+    {
+      "path": "apps/web/src/features/tasks/FinanceItemPicker.tsx",
+      "bytes": 4829,
+      "sha256": "e44b11cae6a7857ffe43c8cee02c837381d6098255573adbc324d1a4016ae0b6"
+    },
+    {
+      "path": "apps/web/src/features/tasks/FinancialTaskLink.tsx",
+      "bytes": 10062,
+      "sha256": "fb3a5633ea154c7851b8caae7e33eff9eba4242c637aa328ec58b07f74a68452"
+    },
+    {
+      "path": "apps/web/src/features/tasks/TaskColumnSettings.tsx",
+      "bytes": 4850,
+      "sha256": "0054861602d63e6f1e4a5ea332c199e558d0f5733c3a59958b55ecb2756a4631"
+    },
+    {
+      "path": "apps/web/src/features/tasks/TaskComposer.tsx",
+      "bytes": 2421,
+      "sha256": "e253ac224198d38e508f2e4c32abbba7e5e0515c1b91d3087ba38b60e67cb70e"
+    },
+    {
+      "path": "apps/web/src/features/tasks/TaskEditDialog.tsx",
+      "bytes": 5384,
+      "sha256": "b4f43123d4793242f6e69746e6fa663b4cfb72d147b172d54cb46d0f63a7bcd9"
+    },
+    {
+      "path": "apps/web/src/features/tasks/TaskForm.tsx",
+      "bytes": 18941,
+      "sha256": "96c9b5854f772b2f3053b6a543a32a4249342f94279624cbd855cae515fb420f"
+    },
+    {
+      "path": "apps/web/src/features/tasks/TaskList.tsx",
+      "bytes": 9039,
+      "sha256": "5c6cf1ac641e22dcd2474bdbfb6ca7c096819c707dab0a1fe364dfa4919feac2"
+    },
+    {
+      "path": "apps/web/src/features/tasks/TaskListPage.tsx",
+      "bytes": 4923,
+      "sha256": "7cada7bc1366ed4b4a6474f4f11e5462f037fe79c5c7dc448a49cb2c2c3e5e18"
+    },
+    {
+      "path": "apps/web/src/features/tasks/TaskRow.tsx",
+      "bytes": 8915,
+      "sha256": "aff1e2a12fd5383ceb9da86925df60a9c27de56a5da366dcc41a8a0398a35df5"
+    },
+    {
+      "path": "apps/web/src/styles/app.css",
+      "bytes": 102601,
+      "sha256": "8831e39dc90885b6b3aba601af43be98934c35e2b1bfcb1b6089f17d3b6e9b89"
+    },
+    {
+      "path": "apps/web/src/sync/sync-engine.ts",
+      "bytes": 40220,
+      "sha256": "7e52518ecdcb4f513290c23c4fd0277242a132409d61be5d6c0aad44c00be7ec"
+    },
+    {
+      "path": "apps/web/test/db/finance-write-lock.test.ts",
+      "bytes": 55703,
+      "sha256": "bc2c504ef7bfb48be7042ac69a3b9b1e4a0bf07904682e5fe0c4678a3114abd6"
+    },
+    {
+      "path": "apps/web/test/db/personal-stack-offline.test.ts",
+      "bytes": 26103,
+      "sha256": "5a293bacb2ec36ff164e0907064232fdc23ce7293a9a7afc593a810dfceda0ee"
+    },
+    {
+      "path": "apps/web/test/features/finance-account-detail-snapshot.test.tsx",
+      "bytes": 6527,
+      "sha256": "0dd4b9cd22eb3978165b4e6389ca54617586293a1a2d7162092487d5f5234ff0"
+    },
+    {
+      "path": "apps/web/test/features/finance-account-snapshot.test.tsx",
+      "bytes": 6903,
+      "sha256": "d46e7d282577b055a7e556f997995572da7f9d7e1b59699e1857740c863bad83"
+    },
+    {
+      "path": "apps/web/test/features/finance-budget-groups.test.tsx",
+      "bytes": 6462,
+      "sha256": "2f404b347a4a14003a5dc397b5d3f8f99dc5eaeeaf6f87b8989e2a7ca3f67a73"
+    },
+    {
+      "path": "apps/web/test/features/finance-budget-snapshot.test.tsx",
+      "bytes": 11079,
+      "sha256": "fe6477d1319012c355e5738d9740ae7fdb10c74e3b8a358366b58413961bc670"
+    },
+    {
+      "path": "apps/web/test/features/finance-dashboard-flag.test.tsx",
+      "bytes": 4690,
+      "sha256": "0f140cc55e54f13d6f59ad3fda6e4eddee1c1874ec4936b21722c6ae93238ced"
+    },
+    {
+      "path": "apps/web/test/features/finance-dashboard.test.tsx",
+      "bytes": 8040,
+      "sha256": "45829073bcfa065ebef25421690b592ff4c7d69c1e17725b15dd6bb34b3ffb5e"
+    },
+    {
+      "path": "apps/web/test/features/finance-merchant-snapshot.test.tsx",
+      "bytes": 6146,
+      "sha256": "fbde35c9c0674aa977a829456e9e2c2a293b5fd5ea3d79924f5fe93a9645d045"
+    },
+    {
+      "path": "apps/web/test/features/finance-task-expense-display.test.tsx",
+      "bytes": 4134,
+      "sha256": "3ce6004bc9967e29fb8bf6aef7da8ad575430086e09cbb123d6ab4e76a3f26c3"
+    },
+    {
+      "path": "apps/web/test/features/sync-lock.test.ts",
+      "bytes": 16965,
+      "sha256": "faf1b0da8e6ba57fb94d70a3f2cd201c136db0569639f62ac73eaee431762679"
+    },
+    {
+      "path": "docs/operations/finance-016-handoff.md",
+      "bytes": 130970,
+      "sha256": "d7897e52b39e69f46f73a807d7cbdf55a27de7e5ae0dfe822fdf25fa4f5d2139"
+    },
+    {
+      "path": "docs/testing/finance-experience-validation.md",
+      "bytes": 175975,
+      "sha256": "6c2e6cf6405711df1b157c11b1036350cdf4a62dbeda9f442986efe15c0eb352"
+    },
+    {
+      "path": "handoff/finance-016/README.md",
+      "bytes": 1451,
+      "sha256": "fff1f65bd4717ae157918e90dc31e81f5a359b637c8a2d057f0effad7400bba2"
+    },
+    {
+      "path": "handoff/finance-016/finance-016-integration.bundle",
+      "bytes": 356592,
+      "sha256": "426139cf853e4588c184b6db0dadf0f7d2322ef38bf38e280e7c45ebf01c33dc"
+    },
+    {
+      "path": "handoff/finance-016/first-computer-dashboard.bundle",
+      "bytes": 164404,
+      "sha256": "39e85620809eb0d5640ade84b75da092cbb46def58bd419528327f049c0bbdcb"
+    },
+    {
+      "path": "handoff/finance-016/naaseh-finance-016.bundle",
+      "bytes": 118453,
+      "sha256": "2e8fe0bb578987dcd7972bedc25d35c0efc8fd68b11054156dbe4aae3661a475"
+    },
+    {
+      "path": "handoff/finance-20261122/FINANCE_HANDOFF_20261122.md",
+      "bytes": 17337,
+      "sha256": "89eef28a18a37d0cd7a7b94c52c76bf1320c7a1d0e3132dbc81950e1d80e7eeb"
+    },
+    {
+      "path": "handoff/finance-20261122/naaseh-finance-transfer-20261122.bundle",
+      "bytes": 1137947,
+      "sha256": "d37decc86db0f962feeecab41041133a5a7508be35a05a7e0c12b2a68d52e3ed"
+    },
+    {
+      "path": "outputs/apple-mvp-testing-matrix/Naaseh_Apple_MVP_Testing_Matrix.xlsx",
+      "bytes": 95635,
+      "sha256": "cd15be29e99e6a5429cce80efc9c0a68af8958be7d624248150900ad3a94a49e"
+    },
+    {
+      "path": "outputs/apple-mvp-testing-matrix/Naaseh_Apple_MVP_Testing_Matrix.xlsx.inspect.ndjson",
+      "bytes": 728632,
+      "sha256": "ca48b44d3c65d6220f56b8740f2533e2a059122008ea5350b32cbb9f5d22b9ce"
+    },
+    {
+      "path": "outputs/security-audit-pr84/report.md",
+      "bytes": 5216,
+      "sha256": "4f8a75e30bc57e0d2fa4d46c3805759a30095d1e11aee7349922000f6af28041"
+    },
+    {
+      "path": "outputs/security-audit-pr84/reproductions.test.ts",
+      "bytes": 4796,
+      "sha256": "6ea6a8c55c4e064d131d4a630099efd9df4edb3b5055213c48765307ed3b930c"
+    },
+    {
+      "path": "outputs/security-audit-pr84/test-results.txt",
+      "bytes": 4270,
+      "sha256": "84610d3c5bcd53368f75a62af62137fafcf8f084bfe2303e1cc515d14a98ce43"
+    },
+    {
+      "path": "packages/contracts/src/finance-dashboard.ts",
+      "bytes": 696,
+      "sha256": "a01c879107dc73349623c3684371d0e1d08f3680f1d05d6ee5d567aa4783c6f3"
+    },
+    {
+      "path": "packages/contracts/src/finance.ts",
+      "bytes": 43159,
+      "sha256": "c8b1bc1a16bb47a521965ff2c15102fea5a7d6ad3226626046721c1fb22a5a83"
+    },
+    {
+      "path": "packages/domain/src/finance/dashboard.ts",
+      "bytes": 2845,
+      "sha256": "e998efbd766aa6d002dd05ee7b347bb793f55ef84028d4f882005ae016a85423"
+    },
+    {
+      "path": "packages/domain/src/finance/index.ts",
+      "bytes": 1025,
+      "sha256": "657c93e4824dd31feb6e85f9c11a67b953eb87c86e56d95e765782169252c5dc"
+    },
+    {
+      "path": "packages/domain/src/finance/task-link.ts",
+      "bytes": 5278,
+      "sha256": "76278471814023d5c152cd226835e52150a6c8393922d55b82d1f586c9bafded"
+    },
+    {
+      "path": "scripts/pull-all-branches.sh",
+      "bytes": 2691,
+      "sha256": "20d2a4a7300e3eefbec642652bee4f92d133bda4005482b7c7d8cc03505bd7e9"
+    },
+    {
+      "path": "specs/016-finance-experience-expansion/tasks.md",
+      "bytes": 183718,
+      "sha256": "70ad4a9d92e5008c20c3cd71dec1d8f3683978675d75cb3fbb87858a2fcdad63"
+    },
+    {
+      "path": "tests/contract/finance-expense-task-links.contract.test.ts",
+      "bytes": 6271,
+      "sha256": "8caba09b46a807a25c0e732e6a29bdc71fdf160a0f33fac5741c2525d2f7fcde"
+    },
+    {
+      "path": "tests/e2e/admin.spec.ts",
+      "bytes": 5419,
+      "sha256": "68a03e7fb3fb1683d1d5794bac6231582a81918eb8426aa1e96b420f74fc8896"
+    },
+    {
+      "path": "tests/e2e/auth-tfa-reset.spec.ts",
+      "bytes": 2262,
+      "sha256": "f7a2ca6ddec02b0988c013440ac9a8867e5e797644184f2398c5bba4a1cef5dd"
+    },
+    {
+      "path": "tests/e2e/enhanced-helpers.ts",
+      "bytes": 9679,
+      "sha256": "6cf67451b3984286e64b619bd5e257debe3a6515ced8e7e2e7b228ab0096b964"
+    },
+    {
+      "path": "tests/e2e/finance-dashboard.spec.ts",
+      "bytes": 9131,
+      "sha256": "5c7b62e9fc45f2e6bd345b5ede152278aad6fdac1911a797f089e4f8b041a7c6"
+    },
+    {
+      "path": "tests/e2e/finance-expense-task-links.spec.ts",
+      "bytes": 17707,
+      "sha256": "40fe6fc8fa8f225f8642da2388b61c5323b5af51e2ec5f4f6982560dc1dad789"
+    },
+    {
+      "path": "tests/e2e/profile-admin.spec.ts",
+      "bytes": 3090,
+      "sha256": "efa390f3793bef5a7951b2ef8392875b38417898c21af8829423c4b01ad8764d"
+    },
+    {
+      "path": "tests/e2e/profile-identity.spec.ts",
+      "bytes": 2603,
+      "sha256": "60e63683e06838492a08f9e9327852dd44cb8c4eaf6113cc3654d46aea1e02fb"
+    },
+    {
+      "path": "tests/e2e/session-sync-account.spec.ts",
+      "bytes": 4284,
+      "sha256": "7279268d597cd47818e0796b7133294e2ff99894401078cdf6f37a7fbb5926be"
+    },
+    {
+      "path": "tests/integration/finance-dashboard.test.ts",
+      "bytes": 7456,
+      "sha256": "90c45626ac700bf913c89298b1d4b14f49897b66324197f56f7cd53cbd775640"
+    },
+    {
+      "path": "tests/integration/finance-durable-runtime.test.ts",
+      "bytes": 107774,
+      "sha256": "ce2cbd92332e0c8f69b65f25b51f2f90f832a5349e612295aade52432e3cfce7"
+    },
+    {
+      "path": "tests/integration/finance-expense-task-links.test.ts",
+      "bytes": 13362,
+      "sha256": "b091bc0d937431dcc17bf1f635357b39ee2a0225295de3f53ac3119924731796"
+    },
+    {
+      "path": "tests/integration/finance-protected-sync.test.ts",
+      "bytes": 22880,
+      "sha256": "8779f945bb9dd447d1b334fd62d2cbbed4c44f8ddd37434acdecc1f73fcdc257"
+    },
+    {
+      "path": "tests/security/finance-expense-task-links.security.test.ts",
+      "bytes": 3494,
+      "sha256": "d15436e68166f9968635213ce2bcd71576a99e896bca6c697f1d3a0290fb9846"
+    },
+    {
+      "path": "tests/security/finance-sync-source.security.test.ts",
+      "bytes": 12953,
+      "sha256": "e036372563a02131de512f4b704ee3e9cadc24fecfe52a6b00e288a14faa41cb"
+    }
+  ]
+}
