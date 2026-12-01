@@ -191,6 +191,7 @@ export function FinanceLandingPage({
       {view === 'dashboard' ? (
         <FinanceDashboardPage
           ownerId={ownerId}
+          csrfToken={csrfToken}
           onOpenAccount={(accountId) =>
             navigate({ section: 'finance', view: 'accounts', accountId })
           }
@@ -218,6 +219,7 @@ export function FinanceLandingPage({
       ) : view === 'transactions' ? (
         <FinanceTransactionsPage
           csrfToken={csrfToken}
+          currentUserId={ownerId}
           {...(route.transactionId ? { initialTransactionId: route.transactionId } : {})}
           onOpenTransaction={(transactionId, focusId) =>
             navigate(

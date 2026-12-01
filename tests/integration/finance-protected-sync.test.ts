@@ -57,6 +57,48 @@ const changes = [
 const read = async (_audience: string, after: number) => changes.filter((c) => c.sequence > after);
 const feeds: [string, string][] = [['owner', 'OWNER#u1']];
 describe('independent protected Finance synchronization delivery', () => {
+  it('reports ordinary continuation even when the current page only contains withheld Finance', async () => {
+    httpMocks.pull.mockImplementation(async (audience, after) =>
+      audience === 'OWNER#u1' && after === 0
+        ? Array.from({ length: 200 }, (_, index) => ({
+            ...changes[1],
+            sequence: index + 1,
+          }))
+        : [],
+    );
+    try {
+      for (const after of [0, 200]) {
+        const result = (await handler(
+          {
+            rawPath: '/api/v1/sync/pull',
+            headers: {},
+            body: JSON.stringify({
+              contractVersion: 8,
+              deliverFinance: false,
+              cursor: { owner: after },
+            }),
+            requestContext: {
+              requestId: 'ordinary-continuation',
+              http: { method: 'POST' },
+              authorizer: { lambda: { userId: 'u1', role: 'user' } },
+            },
+          } as never,
+          {} as never,
+          () => undefined,
+        )) as { statusCode: number; body: string };
+        expect(result.statusCode).toBe(200);
+        expect(JSON.parse(result.body)).toMatchObject({
+          changes: [],
+          financeChanges: [],
+          ordinaryHasMore: after === 0,
+          cursor: { owner: 200 },
+        });
+      }
+    } finally {
+      httpMocks.pull.mockReset();
+    }
+  });
+
   it('serves an opt-in bootstrap page without reading or acknowledging ordinary feeds', async () => {
     const previousSecret = process.env.CURSOR_SIGNING_SECRET;
     process.env.CURSOR_SIGNING_SECRET = 'bootstrap-route-test-secret-'.repeat(3);

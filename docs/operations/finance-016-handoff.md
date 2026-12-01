@@ -1,5 +1,67 @@
 # Na’aseh Finance 016 handoff for Steve’s Codex
 
+> November 15 dashboard widgets checkpoint: 98/166 tasks checked. The dashboard
+> uses current personal flags to show only opted-in account balances and persists
+> the upcoming count (5/10/15/20) through protected versioned settings.
+> Account and upcoming reads report loading and failure independently. Overdue
+> rows remain separate, and the upcoming selector deduplicates explicit planned
+> sources and ignores old unpaid copies of a newer paid record.
+> Full local validation passed **1,946 tests / 498 files / 68.24 s**. Steve ran the
+> dedicated desktop suite in macOS Terminal. All eight Chromium and WebKit cases
+> passed after the initial cache sync fixture was corrected. T126 is complete.
+> T124 and T131 are in progress. The dashboard still uses the existing
+> authorized list APIs. Bounded widget queries, open-budget/recent-activity
+> sections, and preference sync remain open.
+
+> November 15 dashboard inclusion controls checkpoint: **97/166 tasks checked**.
+> T130 is complete. Account, budget, category and merchant views expose personal
+> dashboard inclusion flags. The controls use the protected API, send the displayed
+> version, confirm changes through a fresh read, and clear their values on lock.
+> Focused web tests passed **44/44**. Full local validation passed **1,943 tests /
+> 498 files / 67.97 s**. The quick browser command could not bind
+> `127.0.0.1:4173` in the agent session. T126 browser journeys, widget queries,
+> dashboard widget composition and preference sync remain open.
+
+> November 15 dashboard preference API checkpoint: **96/166 tasks checked**.
+> T128 is complete on `codex/finance-016-dashboard-preferences`. The protected
+> GET, PUT and PATCH routes use caller-owned storage and point-read account,
+> budget and catalog authority. Runtime checks cover current group membership on
+> writes and retries. Writes save a conditional version, immutable revision and
+> exact-intent retry receipt together. Full local validation passed **1,940 tests
+> in 497 files in 67.98 s**. Steve confirmed **12/12** T111 Chromium/WebKit cases
+> in **10.4 s** from macOS Terminal. Widget queries, preference controls and
+> cross-device sync remain open. Phase 8, Phase 10 and T122 are on the second
+> computer for the combined handoff. Leave the migration unrun and preserve the
+> approved $6.50 combined cost ceiling.
+
+> November 15 first-computer dashboard checkpoint: T111 is complete and preserved
+> on `codex/finance-016-dashboard-preferences`. The branch also starts Phase 12
+> dashboard preferences. Strict request/response contracts and an owner-partitioned
+> service implement default-off flags, the default upcoming count of ten, conditional
+> updates, current-source fencing for writes, and dormant flags when access is lost.
+> Six integration cases pass with a simulated DynamoDB client. Required validation
+> passes **1,938 tests / 497 files / 68.67 s** with runtime, typecheck, lint and builds.
+> The 95/166 task count holds until the dashboard adapter and endpoints are wired.
+> Next, bind the service to canonical account/budget/catalog access proof and the
+> protected Finance routes, then wire owner-only sync and dashboard consumers.
+> Phase 8, Phase 10 and T122 remain on the second computer for the combined handoff.
+
+> Current local checkpoint (November 15, Phase 11 task/expense relationships in
+> progress): 95/166 tasks checked. T109–T121 are complete. Canonical
+> budget-item/transaction/upcoming-expense links now support multi-link task create and
+> edit, source-to-task and task-to-source navigation, bounded reverse reads, protected
+> default-off task/post-it details and encrypted offline replay behind the ordinary task
+> mutation. Current task plus Finance access is rechecked on writes, reads and retries;
+> inaccessible links disclose no IDs/counts and ordinary task/export/notification/search
+> data contains no Finance metadata. Task lifecycle never mutates payment state. The
+> focused implementation set passes **112 tests / 8 files**; required validation passes
+> **1,932 / 496 files / 73.47 s** with runtime, typecheck, lint and builds. The dedicated
+> Chromium/WebKit relationship journey passes **12/12 / 10.13 s real**, including multi-select offline queuing,
+> source-to-task navigation and embedded unlock/cancel. The second computer owns
+> Phase 10/T122 reconciliation and restore evidence;
+> complete T123 after combining it. Preserve the Apple project edit and `outputs/`, the
+> $6.50 combined AWS ceiling and the unrun migration. Do not deploy or change production.
+
 > Current local checkpoint (November 14, Phase 9 upcoming expenses complete):
 > 82/166 tasks checked; T082–T093 are complete. The canonical protected list/create/
 > detail workspace, account actions and dashboard upcoming/overdue widget are connected

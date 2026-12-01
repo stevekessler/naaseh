@@ -274,13 +274,32 @@ export class FinanceSyncSourceGuard {
         : undefined;
     if (collection === 'budgetReconciliations')
       return (await parent('budgets', data.budgetId)) ? source : undefined;
+    if (collection === 'upcomingExpenses') {
+      const account = await parent('accounts', data.accountId);
+      const budget = await parent('budgets', data.budgetId);
+      return account?.storageKey.PK === source.storageKey.PK &&
+        budget?.value.groupId === data.groupId
+        ? source
+        : undefined;
+    }
+    if (collection === 'expenseFulfillments')
+      return (await parent('upcomingExpenses', data.expenseId)) &&
+        (await parent('transactions', data.transactionId))
+        ? source
+        : undefined;
     if (collection === 'financialTaskLinks') {
-      if (
-        !(await parent('budgetItems', data.budgetItemId)) ||
-        !(await parent('budgets', data.budgetId)) ||
-        typeof data.taskId !== 'string'
-      )
-        return undefined;
+      const targetType = data.targetType ?? (data.budgetItemId ? 'budgetItem' : undefined);
+      const targetId = data.targetId ?? data.budgetItemId;
+      if (typeof data.taskId !== 'string' || typeof targetId !== 'string') return undefined;
+      if (targetType === 'budgetItem') {
+        const item = await parent('budgetItems', targetId);
+        if (!item || !(await parent('budgets', data.budgetId ?? item.value.budgetId)))
+          return undefined;
+      } else if (targetType === 'transaction') {
+        if (!(await parent('transactions', targetId))) return undefined;
+      } else if (targetType === 'upcomingExpense') {
+        if (!(await parent('upcomingExpenses', targetId))) return undefined;
+      } else return undefined;
       const task = await (this.options.task ?? loadCurrentFinanceTaskAccess)(data.taskId);
       if (
         !task ||
@@ -335,6 +354,34 @@ export class FinanceSyncSourceGuard {
       (['financeBalanceSnapshot', 'financeReconciliation'].includes(entityType) ? 1 : undefined);
     if (!Number.isSafeInteger(version) || Number(version) < 1) throw changed();
     return structuredClone(source.value);
+  }
+  /** Fence a targeted write against the canonical source and membership reads. */
+  sourceWriteConditions() {
+    return [
+      ...[...this.scopes].map(([PK, revision]) => ({
+        ConditionCheck: {
+          TableName: tableName,
+          Key: { PK, SK: 'META' },
+          ConditionExpression: '#revision = :expected',
+          ExpressionAttributeNames: { '#revision': 'revision' },
+          ExpressionAttributeValues: { ':expected': revision },
+        },
+      })),
+      ...[...this.members.values()].flatMap((member) => {
+        if (!member || member.status !== 'active') return [];
+        return [
+          {
+            ConditionCheck: {
+              TableName: tableName,
+              Key: { PK: `GROUP#${member.groupId}`, SK: `MEMBER#${member.userId}` },
+              ConditionExpression: '#data = :membership',
+              ExpressionAttributeNames: { '#data': 'data' },
+              ExpressionAttributeValues: { ':membership': member },
+            },
+          },
+        ];
+      }),
+    ];
   }
   /** Private evidence for sources checked in this delivery; never a public Finance DTO. */
   async cacheAuthorizationSnapshot(): Promise<FinanceCacheAuthorizationSnapshot> {

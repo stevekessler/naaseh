@@ -1,5 +1,116 @@
 # Finance Experience Expansion Implementation Validation
 
+## Dashboard account balances and upcoming count — 2026-11-15
+
+The dashboard uses owner-only flag/settings responses and existing authorized list
+endpoints. It displays only flagged account balances, reports missing freshness,
+persists the four upcoming-count choices through the expected-version API, and keeps
+overdue expenses outside the cap. The shared selector deduplicates explicit planned
+sources without merging distinct descriptions, and suppresses stale unpaid copies
+of paid records. The focused run passed 59 tests in 13 files. Required validation
+passed **1,946 tests / 498 files / 68.24 s**, versus 1,943 / 498 / 67.97 s at the
+previous checkpoint. Typecheck, lint and builds passed.
+
+Steve ran the dedicated dashboard spec in macOS Terminal after the initial cache
+sync fixture was corrected. All eight cases passed, four each in Chromium and
+WebKit. Coverage includes per-kind preferences, balance freshness, independent
+widget failures, count persistence and separate overdue rows. T126 is complete.
+T124 and T131 remain open for the remaining budget and recent-activity cases and
+widgets. The required quick selection was unchanged.
+
+## Dashboard inclusion controls — 2026-11-15
+
+T130 is complete. The account and budget details, category manager and merchant
+detail use personal versioned checkboxes backed by the protected API. Three new
+component tests cover load sharing, confirmed save, version conflicts, and lock
+during a save. The focused web run passed 44 tests in 10 files. Required local
+validation passed **1,943 tests / 498 files / 67.97 s**, compared with 1,940 tests /
+497 files / 67.98 s at the previous checkpoint. Typecheck, lint and builds passed.
+
+The timed quick Playwright command stopped after 3.29 s before running cases because
+the agent session denied the Vite preview listener on `127.0.0.1:4173`. The workflow,
+quick selection, browser projects and timeouts were unchanged. Dedicated T126
+browser acceptance remains open.
+
+## Dashboard preference API — 2026-11-15
+
+T128 is complete. Eight focused cases cover defaults, owner isolation, stale
+versions, source revocation and recovery, conditional DynamoDB writes, canonical
+HTTP point reads, and owner-scoped retry receipts. The new HTTP cases validate the
+protected production entry point with a simulated DynamoDB client. Required local
+validation passed **1,940 tests / 497 files / 67.98 s**, compared with 1,938
+tests / 497 files / 68.67 s at the previous checkpoint. Typecheck, lint, builds
+and the existing test configuration passed. T124–T127 and T129–T133 remain open.
+
+Steve reran the dedicated T111 spec from macOS Terminal with **12/12
+Chromium/WebKit cases passing in 10.4 s**. Background requests to the local API at
+port 3000 logged connection refusals and did not fail the focused run.
+
+## Dashboard preference foundation — 2026-11-15
+
+Six integration tests cover the default count and empty flags, per-owner isolation
+including administrators, competing revisions, revoked and restored access,
+authorization evidence checked at transaction commit, and malformed input. The
+DynamoDB client is simulated. No route, sync, browser configuration, required command
+or quick selection changed. The unchanged required validation command moved from
+1,932 tests / 496 files / 73.47 s at the T111 checkpoint to 1,938 tests /
+497 files / 68.67 s, including typecheck, lint and builds. T124 and T128 remain
+open for widget reference cases and protected route integration, respectively.
+A dedicated T111 browser rerun could not start because the execution environment
+denied the Vite preview listener on 127.0.0.1:4173. The earlier 12/12 Chromium/WebKit
+execution remains the recorded T111 evidence.
+
+> Current local checkpoint (November 15, Phase 11 task/expense relationships in
+> progress): 95/166 tasks checked. T109–T121 are complete. Tasks can
+> relate independently to budget items, transactions and upcoming expenses, including
+> multi-select create/edit, two-way navigation, bounded 50-task reads, encrypted
+> offline relationship replay and default-off task/post-it expense projections.
+> Access is the intersection of current task and Finance authority; ordinary task,
+> search, export and notification data contains no protected relationship metadata.
+> Completing or deleting a task never mutates its Finance source. Required validation
+> passes **1,932 tests / 496 files / 73.47 s real**, and the dedicated Chromium/WebKit
+> file passes **12/12 / 10.13 s real**.
+> T122 remains assigned to Phase 10 on the second computer; T123 follows after merge.
+
+## US12 task/expense relationship gate — 2026-11-15
+
+The canonical relationship is a protected target union with a lossless adapter for
+legacy budget-item links. Pair fences prevent duplicates. Task and target reverse
+references support bounded navigation without scans, while every read, create,
+replacement, removal and idempotent retry rechecks both sides of the access
+intersection. Hidden links disclose neither existence, identifiers nor count and are
+not removed by an editor who cannot currently access them.
+
+Normal task creation retains sharing choices and commits the task plus all selected
+Finance links as one receipt. Editing replaces only currently editable relationships.
+Offline task creation durably queues the ordinary task and then atomically encrypts
+relationship records and replay intents behind that task mutation. Replay uses stable
+link identities and never copies protected descriptions or amounts into task payloads.
+Source Add Task actions use the normal task form with generic labels; cancelling creates
+neither object.
+
+The default-off task-table and post-it preferences retain their existing per-user
+storage behavior. When unlocked and authorized, one bounded projection load shows
+upcoming description, date, formatted amount/currency and account with navigation.
+Locked viewers receive the same neutral unlock control independent of link existence;
+unauthorized viewers receive no count or metadata.
+
+The focused contract, integration, security, durable-runtime, sync, component and
+offline-write selection passed **112 tests / 8 files**. The dedicated browser file
+passed **12/12** across Chromium and WebKit in **10.13 / 12.91 / 2.42 seconds
+real/user/sys**. It covers both expense source Add Task/cancel paths, protected-safe
+generic labels, encrypted multi-select offline queuing, source-to-task navigation,
+default-off task/post-it preferences and an embedded lock/cancel visit. The browser
+journey found and fixed display-only picker metadata leaking into the strict relationship
+command. Required validation
+passed **1,932 tests in 496 files**, plus Node 24 runtime enforcement, typecheck, lint
+and production builds, in **73.47 / 277.57 / 59.40 seconds real/user/sys**. The first
+required run found two legacy fixtures whose reverse-task mock omitted `tasks`; the
+component now treats malformed or legacy responses as empty, the focused retry passed,
+and the complete rerun passed. No required browser selection, timeout, retry or project
+changed. Real DynamoDB/hosted acceptance remains deferred under T018, the migration
+remains unrun, and no AWS, deployment, production or Apple operation ran.
+
 > Current local checkpoint (November 14, Phase 9 upcoming expenses complete):
 > 82/166 tasks checked. T082–T093 are complete. The protected shared Finance workspace
 > now provides canonical create/list/detail/reschedule/cancel/payment-reference flows,

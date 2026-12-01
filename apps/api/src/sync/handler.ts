@@ -37,6 +37,7 @@ import {
   serializeSharedWorkChange,
 } from './sync-service.js';
 import {
+  hasMoreAudienceChanges,
   prepareAudienceChange,
   prepareAudienceChanges,
   pullAudience,
@@ -170,19 +171,35 @@ async function handle(event: APIGatewayProxyEventV2): Promise<APIGatewayProxyRes
       event.requestContext.requestId,
     );
   if (event.rawPath.endsWith('/bootstrap')) {
-    const [shared, owned, taskTimer, categories, projects, lists, journalRecords, journalFeed] =
+    const ordinaryOnly = event.headers['x-naaseh-sync-bootstrap'] === 'ordinary';
+    const listsWithItems = listOwnerLists(actorId).then(async (lists) => ({
+      lists,
+      listItems: (await Promise.all(lists.map((list) => listItemsForList(list.id)))).flat(),
+    }));
+    const journalBootstrap = async () => {
+      if (ordinaryOnly) return {};
+      const [keyRegistry, journalRecords, journalFeed] = await Promise.all([
+        loadPublicKeyRegistry(),
+        journalRepository.bootstrap(actorId),
+        journalRepository.changes(actorId, 0),
+      ]);
+      return {
+        keyRegistry,
+        journalContractVersion: journalSyncContractVersion,
+        journalRecords,
+        journalCursor: journalFeed.cursor,
+      };
+    };
+    const [shared, owned, taskTimer, categories, projects, { lists, listItems }, journal] =
       await Promise.all([
         listPublicTasks(),
         listOwnerTasks(actorId),
         getTaskTimer(actorId),
         listCategories(),
         listProjects(),
-        listOwnerLists(actorId),
-        journalRepository.bootstrap(actorId),
-        journalRepository.changes(actorId, 0),
+        listsWithItems,
+        journalBootstrap(),
       ]);
-    const listItems = (await Promise.all(lists.map((list) => listItemsForList(list.id)))).flat();
-    const keyRegistry = await loadPublicKeyRegistry();
     return json(200, {
       tasks: [...shared, ...owned].map((task) => taskSchema.parse(task)),
       categories: categories.map((category) => categorySchema.parse(category)),
@@ -190,11 +207,8 @@ async function handle(event: APIGatewayProxyEventV2): Promise<APIGatewayProxyRes
       lists: lists.map((list) => listSchema.parse(list)),
       listItems: listItems.map((item) => listItemSchema.parse(item)),
       ...(taskTimer ? { taskTimer } : {}),
-      keyRegistry,
       cursor: { public: 0, owner: 0 },
-      journalContractVersion: journalSyncContractVersion,
-      journalRecords,
-      journalCursor: journalFeed.cursor,
+      ...journal,
     });
   }
   let parsed: unknown;
@@ -261,6 +275,7 @@ async function handle(event: APIGatewayProxyEventV2): Promise<APIGatewayProxyRes
               return { name, after, changes };
             }),
           );
+    const ordinaryHasMore = pulled.some(({ changes }) => hasMoreAudienceChanges(changes));
     const financeRequest = parsed as {
       contractVersion?: number;
       version?: number;
@@ -496,6 +511,7 @@ async function handle(event: APIGatewayProxyEventV2): Promise<APIGatewayProxyRes
             : serializeSharedWorkChange(change);
       return json(200, {
         ...lanes,
+        ordinaryHasMore,
         ...(financeCache ? { financeCache } : {}),
         changes: lanes.changes.map(serialize),
         financeChanges: lanes.financeChanges.map(serialize),
@@ -513,6 +529,7 @@ async function handle(event: APIGatewayProxyEventV2): Promise<APIGatewayProxyRes
           deduped.set(key, change);
       }
     return json(200, {
+      ordinaryHasMore,
       changes: [...deduped.values()].map((change) =>
         change.entityType === 'personalStackOperation' ? change : serializeSharedWorkChange(change),
       ),

@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
+import { readCursor } from '../../src/db/sync-cursor.js';
 import * as financeDelivery from '../../src/sync/finance-delivery.js';
 import {
   drainOutbox,
   drainSequentially,
   pullChanges,
   runWithSyncLock,
+  syncNow,
 } from '../../src/sync/sync-engine.js';
 
 import {
@@ -42,7 +44,9 @@ vi.mock('../../src/db/finance-repository.js', async (original) => ({
   ...(await original<object>()),
   commitFinanceReplayOutcome: persistence.acknowledge,
 }));
-vi.mock('../../src/db/sync-cursor.js', () => ({ readCursor: async () => ({ owner: 1 }) }));
+vi.mock('../../src/db/sync-cursor.js', () => ({
+  readCursor: vi.fn(async () => ({ owner: 1 })),
+}));
 vi.mock('../../src/db/database.js', () => ({
   db: {
     settings: {
@@ -75,6 +79,56 @@ vi.mock('../../src/db/outbox.js', async (original) => ({
 }));
 
 describe('desktop synchronization lock', () => {
+  it.each([false, true])(
+    'applies every catch-up page (server continuation: %s)',
+    async (modern) => {
+      vi.mocked(readCursor)
+        .mockResolvedValueOnce({ owner: 1 })
+        .mockResolvedValueOnce({ owner: 2 })
+        .mockResolvedValueOnce({ owner: 3 });
+      const requests = vi
+        .fn<typeof fetch>()
+        // An entire page can consist of Finance changes filtered out of the ordinary lane.
+        .mockResolvedValueOnce(
+          Response.json({
+            changes: [],
+            cursor: { owner: 2 },
+            ...(modern ? { ordinaryHasMore: true } : {}),
+          }),
+        )
+        .mockResolvedValueOnce(
+          Response.json({
+            changes: [{ entityType: 'task', entityId: 'old-task', operation: 'tombstone' }],
+            cursor: { owner: 3 },
+            ...(modern ? { ordinaryHasMore: false } : {}),
+          }),
+        )
+        .mockResolvedValueOnce(Response.json({ changes: [], cursor: { owner: 3 } }));
+      const ready = vi.fn();
+      persistence.commit.mockClear();
+      vi.stubGlobal('navigator', { onLine: true });
+      vi.stubGlobal('fetch', requests);
+      try {
+        await syncNow('csrf', ready);
+        expect(requests).toHaveBeenCalledTimes(modern ? 2 : 3);
+        expect(persistence.commit).toHaveBeenNthCalledWith(
+          2,
+          [],
+          ['old-task'],
+          [],
+          { owner: 3 },
+          [],
+        );
+        expect(persistence.commit).toHaveBeenCalledTimes(modern ? 2 : 3);
+        expect(persistence.commit).toHaveBeenCalledBefore(ready);
+        expect(ready).toHaveBeenCalledOnce();
+      } finally {
+        vi.mocked(readCursor).mockReset().mockResolvedValue({ owner: 1 });
+        vi.unstubAllGlobals();
+      }
+    },
+  );
+
   it('requests a backed-off retry when a task download fails with an empty outbox', async () => {
     const networkError = new TypeError('Failed to fetch');
     const fetcher = vi.fn<typeof fetch>().mockRejectedValue(networkError);

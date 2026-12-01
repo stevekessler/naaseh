@@ -20,6 +20,7 @@ import {
   workReferenceIdentity,
   type ListItem,
   type Task,
+  type TaskInput,
   type WorkReference,
 } from '@naaseh/domain';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -37,6 +38,12 @@ import {
 import { taskDueDateKey } from '../search/task-filters.js';
 import { Login } from '../features/auth/Login.js';
 import { TaskForm } from '../features/tasks/TaskForm.js';
+import {
+  useFinanceItemOptions,
+  type FinanceLinkSelection,
+} from '../features/tasks/FinanceItemPicker.js';
+import { financeRequest } from '../features/finance/finance-client.js';
+import { queueEncryptedTaskLinks } from '../db/finance-repository.js';
 import { PostItBoard } from '../features/postit/PostItBoard.js';
 import { ConflictReview } from '../features/sync/ConflictReview.js';
 import { SyncStatus } from '../features/sync/SyncStatus.js';
@@ -116,6 +123,7 @@ import { purgeAllAuthorizedData } from '../sync/privacy-purge.js';
 import {
   revalidateProtectedSession,
   saveSessionView,
+  taskCatchUpSessionKey,
   validateBrowserSession,
 } from '../features/auth/session.js';
 import { confirmSignOutWithUnsyncedData, signOutBrowser } from '../features/auth/sign-out.js';
@@ -289,7 +297,12 @@ export function App() {
   const [sessionValidation, setSessionValidation] = useState<
     'valid' | 'locked' | 'retry' | 'wrong_account'
   >(() => (sessionStorage.getItem('naaseh-session-view') ? 'locked' : 'valid'));
+  const [taskCatchUpPending, setTaskCatchUpPending] = useState(
+    () => Boolean(session && sessionStorage.getItem(taskCatchUpSessionKey) === session.userId),
+  );
+  const [taskSnapshotRevision, setTaskSnapshotRevision] = useState(0);
   useFinanceSession(session?.userId, session?.csrfToken, sessionValidation === 'valid');
+  const financeOptions = useFinanceItemOptions();
   const initialRoute = parseAppRoute(location.pathname);
   const [section, setSection] = useState<
     | 'tasks'
@@ -392,7 +405,18 @@ export function App() {
     () => location.pathname.match(/^\/tasks\/([^/]+)$/)?.[1],
   );
   const completionUndo = useTaskCompletionUndo(session?.userId);
-  const taskResult = useLiveQuery(() => readLocalTaskSnapshot(), []);
+  // The live query can still hold its previous result while it reads the synced cache.
+  const taskSnapshot = useLiveQuery(
+    () =>
+      taskCatchUpPending
+        ? Promise.resolve(undefined)
+        : readLocalTaskSnapshot().then((result) => ({ revision: taskSnapshotRevision, result })),
+    [taskCatchUpPending, taskSnapshotRevision],
+  );
+  const taskResult =
+    !taskCatchUpPending && taskSnapshot?.revision === taskSnapshotRevision
+      ? taskSnapshot.result
+      : undefined;
   const tasks = taskResult?.tasks ?? [];
   const categories = useLiveQuery(() => listCategories(), []) ?? [];
   const projects = useLiveQuery(() => listLocalProjects(), []) ?? [];
@@ -933,8 +957,20 @@ export function App() {
         syncRetryTimer.current = undefined;
       }
       syncing.current = true;
-      try {
-        let journalError: unknown;
+      const initialTaskCatchUp = sessionStorage.getItem(taskCatchUpSessionKey) === session.userId;
+      const finishTaskCatchUp = () => {
+        if (
+          !initialTaskCatchUp ||
+          signingOutRef.current ||
+          sessionStorage.getItem(taskCatchUpSessionKey) !== session.userId
+        )
+          return;
+        sessionStorage.removeItem(taskCatchUpSessionKey);
+        setTaskSnapshotRevision((revision) => revision + 1);
+        setTaskCatchUpPending(false);
+      };
+      let journalError: unknown;
+      const syncJournal = async () => {
         try {
           await drainJournalDataInDependencyOrder(
             session.userId,
@@ -945,8 +981,13 @@ export function App() {
         } catch (error) {
           journalError = error;
         }
-        if (fullReplay) await resyncFromServer(session.csrfToken);
-        else {
+      };
+      try {
+        if (!initialTaskCatchUp) await syncJournal();
+        if (fullReplay) {
+          await resyncFromServer(session.csrfToken);
+          finishTaskCatchUp();
+        } else {
           await drainSequentially(
             session.csrfToken,
             (delay) => {
@@ -957,9 +998,11 @@ export function App() {
               }, delay);
             },
             syncRetryAttempt.current,
+            finishTaskCatchUp,
           );
           syncRetryAttempt.current = 0;
         }
+        if (initialTaskCatchUp) await syncJournal();
         if (journalError) throw journalError;
         setSyncError(undefined);
       } catch (error) {
@@ -1108,7 +1151,12 @@ export function App() {
     return (
       <Login
         onAuthenticated={(next) => {
-          sessionStorage.setItem('naaseh-session-view', JSON.stringify(next));
+          saveSessionView(next);
+          const requiresCatchUp = next.userId !== 'local-steve';
+          if (requiresCatchUp) sessionStorage.setItem(taskCatchUpSessionKey, next.userId);
+          else sessionStorage.removeItem(taskCatchUpSessionKey);
+          setTaskCatchUpPending(requiresCatchUp);
+          setSyncError(undefined);
           setSession(next);
           setSessionValidation('valid');
         }}
@@ -1136,8 +1184,70 @@ export function App() {
       </main>
     );
 
-  async function addTask(input: import('@naaseh/domain').TaskInput) {
-    return saveNewTask(input, session!.userId);
+  if (taskCatchUpPending)
+    return (
+      <main className="login-page">
+        <section className="login-card" aria-live="polite">
+          <h1>Syncing your tasks</h1>
+          <p>
+            {!online
+              ? 'Reconnect to finish loading your tasks.'
+              : syncError
+                ? 'Your tasks could not finish syncing. Na’aseh will retry.'
+                : 'Downloading your latest task changes…'}
+          </p>
+          {online && syncError && (
+            <button type="button" onClick={() => void synchronize()}>
+              Retry sync
+            </button>
+          )}
+        </section>
+      </main>
+    );
+
+  async function addTask(input: TaskInput & { financeLinkSelections?: FinanceLinkSelection[] }) {
+    const { financeLinkSelections, ...task } = input;
+    if (!financeLinkSelections?.length) return saveNewTask(task, session!.userId);
+    if (!navigator.onLine) {
+      const saved = await saveNewTask(task, session!.userId);
+      const taskMutation = await db.outbox
+        .where('entityId')
+        .equals(saved.id)
+        .filter((mutation) => mutation.entityType === 'task' && mutation.operation === 'create')
+        .first();
+      if (!taskMutation)
+        throw new Error('Task saved, but its Finance relationships could not be queued.');
+      try {
+        await queueEncryptedTaskLinks({
+          taskId: saved.id,
+          taskMutationId: taskMutation.id,
+          taskVersion: saved.version,
+          actorId: session!.userId,
+          selections: financeLinkSelections,
+        });
+      } catch (error) {
+        throw new Error(
+          `Task saved, but its Finance relationships still need attention. ${error instanceof Error ? error.message : ''}`.trim(),
+        );
+      }
+      return saved;
+    }
+    const created = await financeRequest<{
+      taskId: string;
+      linkStatus: 'applied' | 'pending';
+      financialTaskLinkIds: string[];
+    }>('/finance/tasks', {
+      method: 'POST',
+      csrfToken: session!.csrfToken,
+      idempotencyKey: crypto.randomUUID(),
+      body: JSON.stringify({ task, financeLinkSelections }),
+    });
+    await resyncFromServer(session!.csrfToken);
+    const saved = (await readLocalTaskSnapshot()).tasks.find(({ id }) => id === created.taskId);
+    if (!saved) throw new Error('Task saved. Refresh to finish loading it.');
+    if (created.linkStatus === 'pending')
+      throw new Error('Task saved. Retry its pending Finance links from the task details.');
+    return saved;
   }
   async function toggle(task: Task) {
     await completionUndo.save(
@@ -1145,6 +1255,27 @@ export function App() {
       { status: task.status === 'completed' ? 'open' : 'completed' },
       session!.userId,
     );
+  }
+  async function updateTaskAndFinanceLinks(
+    task: Task,
+    patch: Partial<Task>,
+    financeLinkSelections?: FinanceLinkSelection[],
+  ) {
+    const saved = await completionUndo.save(task, patch, session!.userId);
+    if (financeLinkSelections === undefined) return;
+    if (!navigator.onLine)
+      throw new Error('Task changes are saved. Reconnect to update its Finance relationships.');
+    await drainSequentially(session!.csrfToken);
+    await financeRequest(`/finance/tasks/${encodeURIComponent(task.id)}/finance-links`, {
+      method: 'PUT',
+      csrfToken: session!.csrfToken,
+      idempotencyKey: crypto.randomUUID(),
+      body: JSON.stringify({
+        expectedTaskVersion: saved.version,
+        financeLinkSelections,
+      }),
+    });
+    await resyncFromServer(session!.csrfToken);
   }
   async function moveProjectWork(work: WorkReference, destinationPosition: number) {
     const scope: LocalStackScope =
@@ -1800,6 +1931,7 @@ export function App() {
                 parentTasks={tasks}
                 groupOptions={joinedGroupOptions}
                 defaultAssigneeId={session.userId}
+                financeOptions={financeOptions}
               />
               <div className="view-toggle" role="group" aria-label="Task browsing">
                 <button aria-pressed={taskTab === 'all'} onClick={() => setTaskTab('all')}>
@@ -1869,6 +2001,7 @@ export function App() {
                   groups={groups.map((group) => ({ id: group.id, name: group.name }))}
                   defaultAssigneeId={session.userId}
                   currentUserId={session.userId}
+                  financeOptions={financeOptions}
                   tasks={visible}
                   collapseFutureTasks={taskTab === 'all'}
                   loading={taskResult === undefined}
@@ -1890,9 +2023,7 @@ export function App() {
                     history.pushState({}, '', `/${location.search}`);
                     setSelectedId(undefined);
                   }}
-                  onUpdate={async (task, patch) => {
-                    await completionUndo.save(task, patch, session.userId);
-                  }}
+                  onUpdate={updateTaskAndFinanceLinks}
                 />
               ) : (
                 <PostItBoard
