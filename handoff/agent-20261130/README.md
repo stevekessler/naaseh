@@ -3,8 +3,11 @@
 ## Transfer status
 
 This handoff preserves knowledge from the current working checkout and the locally
-available later Finance continuation history. **Preparation is incomplete:** this
-session cannot write `.git`, so no commit was created, and the requested imported
+available later Finance continuation history. Steve ran the finalization script:
+the complete working checkpoint is committed at
+`906a9b618f81fb9eee45df64d7218ce83fdf4754` (96 files). The working tree was clean
+when subsequently inspected, before the fetch-script and handoff updates below.
+**Preparation is incomplete:** the requested imported
 `naaseh-handoff/handoff/agent-handoff-20261130` ref is absent. Its
 `handoff/NAASEH_AGENT_HANDOFF.md` has not been read or synthesized. Do not mistake
 the November 22 handoff for that missing November 30 source.
@@ -12,6 +15,17 @@ the November 22 handoff for that missing November 30 source.
 The shell cannot resolve github.com. The connected GitHub account also could not
 read `handoff/agent-handoff-20261130` in stevekessler/naaseh. This is a retrieval
 limitation, not evidence that the source does not exist elsewhere.
+
+The fetch script originally fetched only `origin`. The current version fetches
+all branch contents and tags from every configured remote, even with narrow fetch
+configuration. It maintains local origin tracking branches as before and keeps
+other remote branches in their separate remote namespaces. Only `origin` is
+configured here; fetching cannot discover another remote or import a bundle.
+The connected GitHub branch search returned no `agent-handoff` branch in
+`stevekessler/naaseh`. The prefix `naaseh-handoff/` may identify a remote used in
+another checkout; its URL or the original bundle is still needed. These latest
+script/document changes need a further commit because this session cannot write
+`.git`; `git fetch --all --tags` was also blocked at `.git/FETCH_HEAD`.
 
 Run `sh scripts/finalize-agent-handoff.sh [imported-ref]` from a terminal with Git
 write access to checkpoint all pending files and, when the ref is available,

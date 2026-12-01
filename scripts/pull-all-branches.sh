@@ -1,6 +1,6 @@
 #!/bin/sh
-# Fetch every origin branch once, create local tracking branches, and safely
-# fast-forward existing local branches without checking out or merging anything.
+# Fetch every branch from every configured remote, then create local origin
+# tracking branches and safely fast-forward local origin branches.
 set -eu
 
 if [ "$#" -gt 1 ] || [ "${1:-}" = --help ] || [ "${1:-}" = -h ]; then
@@ -13,8 +13,17 @@ cd -- "${1:-$script_dir/..}"
 git rev-parse --show-toplevel >/dev/null
 git remote get-url origin >/dev/null
 
-# An explicit refspec fetches all branches without changing remote configuration.
-git fetch --no-recurse-submodules origin '+refs/heads/*:refs/remotes/origin/*' --tags
+# Explicit refspecs also handle remotes configured as single-branch clones.
+# Keep each remote in its own namespace; branches with the same name may differ.
+remotes=$(git remote)
+while IFS= read -r remote; do
+  [ -n "$remote" ] || continue
+  printf 'Downloading all branches and tags from %s...\n' "$remote"
+  git fetch --no-recurse-submodules "$remote" \
+    "+refs/heads/*:refs/remotes/$remote/*" --tags
+done <<EOF
+$remotes
+EOF
 
 current_branch=$(git symbolic-ref --quiet --short HEAD || true)
 created=0
@@ -74,6 +83,16 @@ done <<EOF
 $remote_refs
 EOF
 
-printf '\nAll remote branch content downloaded. Created: %s; updated: %s; preserved: %s.\n' \
+printf '\nAll branch content and tags from configured remotes downloaded.\n'
+printf 'Local origin branches created: %s; updated: %s; preserved: %s.\n' \
   "$created" "$updated" "$skipped"
-printf 'Your checked-out branch and working files were left unchanged.\n'
+printf 'Fetched content is stored in Git; viewing another branch requires git switch or git show.\n'
+printf 'This does not merge branches, import bundles, or discover unconfigured remotes.\n'
+printf 'Checked-out branches and working files were left unchanged.\n'
+handoff_ref=naaseh-handoff/handoff/agent-handoff-20261130
+if git rev-parse --verify --quiet --end-of-options "$handoff_ref^{commit}" >/dev/null; then
+  printf 'November 30 handoff ref is available: %s\n' "$handoff_ref"
+else
+  printf 'November 30 handoff ref is still unavailable: %s\n' "$handoff_ref"
+  printf 'Its source remote URL or Git bundle is needed if it is not on a configured remote.\n'
+fi
