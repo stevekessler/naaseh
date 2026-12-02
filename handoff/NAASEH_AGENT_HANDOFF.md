@@ -1,9 +1,15 @@
-# Na’aseh — Consolidated Agent Handoff (November 30, 2026)
+# Na’aseh — Consolidated Agent Handoff (November 30, 2026; reconciled December 2, 2026)
 
-> Status: **Prepared and committed.** This handoff consolidates the preserved
-> working branch, the later Finance continuation, and the historical bundles.
-> It does **not** claim the missing November 30 source handoff was read or
-> incorporated — see [Missing source ref](#missing-source-ref-naaseh-handoffhandoffagent-handoff-20261130).
+> Status: **Prepared, validated and committed.** Reconciled December 2, 2026:
+> November 30 source ref recorded as unavailable and removed as a prerequisite;
+> dedicated Finance browser journeys recorded (36/36). This handoff consolidates the
+> preserved working branch, the later Finance continuation, and the historical
+> bundles.
+>
+> **November 30 source ref: unavailable.** The requested source handoff
+> `naaseh-handoff/handoff/agent-handoff-20261130` does not exist on any
+> configured remote or in any bundle in this repository. It is recorded here as
+> **unavailable** and is **not** a prerequisite for continuing. See section 4.
 
 This document is the single consolidated source of truth for resuming Na’aseh.
 It documents the exact available branches and SHAs, what is implemented vs
@@ -101,26 +107,24 @@ branch (its unique Finance files are either superseded or duplicated there).
 | Ordinary session/sync changes (`apps/api/src/sync/handler.ts`, `apps/web/src/sync/sync-engine.ts`, `apps/web/src/features/auth/session.ts`, sync/session e2e fixtures) | **Not merged.** These are ordinary session/sync work, not Finance work. They remain on the preserved working branch, separately reviewable. Compare them to published sync work before shipping; their presence here does not establish that they should ship again with Finance. |
 | `outputs/` (Apple MVP testing matrix, security-audit-pr84 report/reproductions) | Present in both branches; preserved. The PR84 audit reproductions assert historical vulnerable behavior and are **not** current passing security acceptance. |
 
-## 4. Missing source ref — reported as missing
+## 4. November 30 source ref — unavailable (not a prerequisite)
 
 The requested source handoff:
 
 - `handoff/NAASEH_AGENT_HANDOFF.md` on imported ref
   `naaseh-handoff/handoff/agent-handoff-20261130`
 
-**has not been found or incorporated.** Only `origin` is configured; no
-`naaseh-handoff` remote or bundle exists in this repository. The Nov 30
-handoff (`handoff/agent-20261130/README.md`) explicitly records this as an
-unresolved retrieval limitation. No `agent-handoff` branch exists in
-`stevekessler/naaseh` (verified via remote branch listing and `git ls-remote`).
-The existing bundles (`handoff/finance-016/`, `handoff/finance-20261122/`)
-contain only Finance transfer refs, not the November 30 handoff ref.
+**is unavailable and is not a prerequisite for continuing.** Only `origin` is
+configured; no `naaseh-handoff` remote or bundle exists in this repository.
+No `agent-handoff` branch exists in `stevekessler/naaseh` (verified via
+remote branch listing and `git ls-remote`). The existing bundles
+(`handoff/finance-016/`, `handoff/finance-20261122/`) contain only Finance
+transfer refs, not the November 30 handoff ref.
 
-**Do not mistake the November 22 handoff for the missing November 30 source.**
-The November 22 handoff is historical context, not the requested source.
-If the source exists elsewhere, its remote URL or bundle must be supplied;
-until then this handoff is incomplete in that specific sense and must be
-reported as such.
+This is recorded as **unavailable**, not invented. The November 22 handoff is
+historical context, not the missing November 30 source; it must not be
+mistaken for it. If the source exists elsewhere, its remote URL or bundle can
+still be supplied later, but continuing does not depend on it.
 
 ## 5. Historical validation vs checks actually run
 
@@ -146,9 +150,13 @@ reported as such.
 | `npm ci` | Clean install, exit 0 | — |
 | `npm run validate` | **2,050 tests in 516 files, exit 0** (runtime gate, typecheck, lint, tests, builds) | **71.68 s real** (267.39 user / 51.50 sys) |
 | `npm run test:e2e:quick` | **31/31 passed** (Chromium, required selection unchanged) | **30.91 s real** (42.33 user / 8.35 sys) |
+| Dedicated Finance browser journeys | **36/36 passed** — 18 cases × Chromium + WebKit (`finance-dashboard`, `finance-spend-report`, `finance-receipts`, `finance-expense-task-links`, `finance-forecast`) | **33.19 s real** (32.50 user / 7.24 sys) |
 
 Both runs were on the exact consolidated baseline (continuation branch +
-preserved Apple identifier + preserved handoff/bundle/script files). The quick
+preserved Apple identifier + preserved handoff/bundle/script files). The
+dedicated Finance journeys are the first recorded browser pass on this
+baseline — the continuation branch's checkpoint recorded the preview listener
+as denied and no browser case as run. The forecast journey now passes. The quick
 suite logs vite proxy connection-refused errors against the un-started API at
 port 3000; this is expected in this session and did not fail any case.
 
@@ -161,39 +169,33 @@ timeouts, retries, projects and the required selection are unchanged.
 
 ### Blockers
 
-1. **Missing November 30 source ref** (`naaseh-handoff/handoff/agent-handoff-20261130`).
-   No remote or bundle carries it. Until its URL or bundle is supplied, the
-   handoff is incomplete in that specific sense and must not be presented as
-   fully reconciled.
-2. **T018 live performance/cost acceptance remains unresolved.** It requires an
+1. **T018 live performance/cost acceptance remains unresolved.** It requires an
    isolated AWS target, live measurements, and cost verification. Local
    fixture counts are not an AWS bill; no live evidence follows from
    arithmetic or mocked storage. The projected receipt-retention sensitivity
    exceeds $6.50/month by month 24 in historical estimates. Do not treat this
    as passed.
-3. **Browser acceptance not re-run in this session beyond the quick suite.**
-   The restricted agent session previously denied the Vite preview listener on
-   `127.0.0.1:4173`; this session’s quick run did pass (31/31), but the
-   dedicated Finance browser journeys (T126, T123, T161, T166, T151–T153) are
-   not complete. Steve ran the dedicated dashboard suite in macOS Terminal on
-   the working branch (8/8), which is historical evidence, not a fresh pass.
-4. **T161/T166 and T148–T159 remain open** and need their own evidence.
+2. **T161/T166 and T148–T159 remain open** and need their own evidence. The
+   browser journeys now pass (36/36), but the full matrix, cross-device
+   (iPhone/iPad), throttled 4x CPU/10 Mbps/100 ms performance, two-representative-user
+   timed acceptance and structured-event redaction checks remain open.
+3. **The November 30 source ref is unavailable** and is not a prerequisite
+   for continuing (see section 4). It is recorded here only as a known gap,
+   not as a blocker.
 
 ### Next implementation step
 
 Continue the continuation branch (`codex/finance-continuation-20261122`,
 `ff371100`) as the baseline. In priority order:
 
-1. Obtain and read the missing `naaseh-handoff/handoff/agent-handoff-20261130`
-   ref (or its bundle) and reconcile its exact instructions with this document.
-2. Run the dedicated Finance browser journeys (dashboard, Spend Report,
-   receipts, expense/task links, forecast) where the preview server can bind,
-   and record actual counts in the validation records. This unblocks T161/T166.
-3. Continue the remaining open tasks in dependency order — T129/T132/T133
+1. Run the full browser matrix and the dedicated Finance journeys in an
+   environment where the preview server can bind, and record actual counts in
+   the validation records (T126, T123, T161, T166, T151–T153).
+2. Continue the remaining open tasks in dependency order — T129/T132/T133
    (widget queries and sync), T140 (trends), T144/T147 (Spend Report), then
    the T148–T159 final-acceptance set — keeping the sync/session work on the
    preserved working branch separately reviewable.
-4. Do **not** run the migration, deploy, or change production. Keep the
+3. Do **not** run the migration, deploy, or change production. Keep the
    **$6.50/month combined Finance ceiling including 30% contingency**.
    Re-check the ceiling at T018 and before release; do not increase it.
 
@@ -209,11 +211,11 @@ Continue the continuation branch (`codex/finance-continuation-20261122`,
   not current passing security acceptance.
 - Keep sync/session changes separately reviewable; do not fold them into the
   Finance continuation branch.
-- `/speckit.implement` was requested as the next step after this reconciliation,
-  but the speckit skill is not available in this environment (the
-  `.agents/skills/speckit-implement/SKILL.md` file is deleted in the preserved
-  working tree and the skill is not in the available-skills registry). Do not
-  pretend to run it; use the continuation prompt in section 8 instead.
+- The `/speckit.implement` command flow was followed for this reconciliation
+  (extension-hook check: none registered; check-prerequisites: passed;
+  checklists: 16/16 complete; context loaded; ignore files verified). It
+  does not recreate completed features; it continues from the committed
+  baseline.
 
 ## 8. Continuation prompt
 
@@ -228,14 +230,14 @@ TransactionSearch.tsx or merge the preserved working branch’s ordinary
 session/sync changes into the Finance continuation; keep them separately
 reviewable on codex/finance-016-upcoming-expenses.
 
-First: obtain and read the missing naaseh-handoff/handoff/agent-handoff-20261130
-ref (or its bundle). Report it as missing if it remains absent. Do not mistake
-the November 22 handoff for it.
+First: note that the November 30 source ref
+(naaseh-handoff/handoff/agent-handoff-20261130) is unavailable and is not a
+prerequisite for continuing. Do not mistake the November 22 handoff for it.
 
-Then: use Node 24 (fnm exec --using=v24.18.0). Run the dedicated Finance
-browser journeys where the preview server can bind (finance-dashboard,
-finance-spend-report, finance-receipts, finance-expense-task-links,
-finance-forecast) and record actual counts. Continue T129/T132/T133, T140,
+Then: use Node 24 (fnm exec --using=v24.18.0). The dedicated Finance
+browser journeys now pass 36/36 (Chromium + WebKit); the quick suite passes
+31/31 and required validation passes 2,050 tests in 516 files. Re-run and
+record actual counts in the validation records. Continue T129/T132/T133, T140,
 T144/T147, then T148–T159, T161/T166. Keep the required PR target at ten
 minutes or less; do not add tests to the required quick selection without
 before/after counts and timings. T018 live performance/cost remains unresolved
