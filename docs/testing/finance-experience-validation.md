@@ -1,5 +1,29 @@
 # Finance Experience Expansion Implementation Validation
 
+## December 2 forecast security and browser fixtures (T161)
+
+T161 adds the missing security and browser fixtures for the forecast flow.
+Four new security cases cover a private budget owned by another user (denied,
+404), an administrator without an override for the same private budget (denied,
+404), a shared budget request from an active member (allowed), and the handler
+passing the current request method and opt-in to the forecast service rather
+than a cached identity (two requests, two calls). One new browser case covers
+a dashboard forecast for a flagged budget from the dashboard's budget status
+widget. The existing cases cover PIN/lock, admin access after membership
+revocation, PIN revision changes, insufficient history and offline coverage.
+
+| Check | Result |
+| --- | --- |
+| Forecast security cases | 7/7 passed (1 file) |
+| Forecast browser cases | 4/4 passed (2 cases × Chromium + WebKit, 10.9 s real) |
+| Forecast contract/integration/component | 9/9 passed (3 files) |
+| Required validation | 2,054 tests in 516 files, exit 0 |
+| Dedicated Finance browser journeys | 36/36 passed (18 cases × Chromium + WebKit) |
+
+T161 is complete. T166 remains open for the bounded performance/cost evidence
+and user-doc updates; the forecast reference/contract/security/component/browser
+checks all pass. T018 remains open for live storage and cost acceptance.
+
 ## November 22 forecast endpoint and views
 
 T163–T165 add bounded date-indexed and canonical point reads to the existing

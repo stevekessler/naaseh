@@ -91,3 +91,114 @@ it('withholds results if the PIN revision changes while the forecast runs', asyn
     request: { method: 'historical' },
   });
 });
+
+it('does not allow access to a private budget owned by another user', async () => {
+  const locator = financeLocatorKey('budgets', budgetId);
+  const send = vi.spyOn(dynamodb, 'send').mockImplementation((async (command: GetCommand) => {
+    expect(command).toBeInstanceOf(GetCommand);
+    const key = command.input.Key;
+    if (key?.PK === locator.PK && key.SK === locator.SK)
+      return {
+        Item: {
+          storageKey: { PK: 'FINANCE#SCOPE#OWNER#other-user', SK: 'ROW#budgets#hidden' },
+        },
+      };
+    throw new Error('Denied requests should never read the protected source.');
+  }) as typeof dynamodb.send);
+  const handle = createFinanceHandler(undefined, async () => visit);
+  expect(await handle(event())).toMatchObject({ statusCode: 404 });
+  expect(send).toHaveBeenCalledTimes(1);
+});
+
+it('does not grant an administrator an override for a private budget owned by another user', async () => {
+  const locator = financeLocatorKey('budgets', budgetId);
+  const send = vi.spyOn(dynamodb, 'send').mockImplementation((async (command: GetCommand) => {
+    expect(command).toBeInstanceOf(GetCommand);
+    const key = command.input.Key;
+    if (key?.PK === locator.PK && key.SK === locator.SK)
+      return {
+        Item: {
+          storageKey: { PK: 'FINANCE#SCOPE#OWNER#other-user', SK: 'ROW#budgets#hidden' },
+        },
+      };
+    throw new Error('Denied requests should never read the protected source.');
+  }) as typeof dynamodb.send);
+  const adminEvent = {
+    ...event(),
+    requestContext: {
+      ...event().requestContext,
+      authorizer: { lambda: { userId: 'viewer', csrfToken: 'test', role: 'admin' } },
+    },
+  } as APIGatewayProxyEventV2;
+  const handle = createFinanceHandler(undefined, async () => visit);
+  expect(await handle(adminEvent)).toMatchObject({ statusCode: 404 });
+  expect(send).toHaveBeenCalledTimes(1);
+});
+
+it('passes the current request method and opt-in to the forecast service, never a cached identity', async () => {
+  const read = vi.spyOn(forecast, 'readFinanceBudgetForecast').mockResolvedValue({
+    budgetId,
+    window: { basis: 'custom', dateFrom: '2026-11-01', dateTo: '2026-11-30' },
+    asOfDate: '2026-11-22',
+    timeZone: 'UTC',
+    sourceAsOf: '2026-11-22T12:00:00.000Z',
+    sourceRevision: 'protected-revision',
+    coverage: 'partial',
+    method: 'historical',
+    status: 'insufficient-history',
+    includeNonBudgetedHistory: true,
+    observed: { dateFrom: '2026-05-01', dateTo: '2026-10-31', coveredMonths: 0 },
+    currencies: [],
+  });
+  const authorize = vi.fn().mockResolvedValue(visit);
+  const handle = createFinanceHandler(undefined, authorize);
+  const knownPlanEvent = {
+    ...event(),
+    body: JSON.stringify({ method: 'known-plan' }),
+  } as APIGatewayProxyEventV2;
+  const historicalEvent = {
+    ...event(),
+    body: JSON.stringify({ method: 'historical', includeNonBudgetedHistory: true }),
+  } as APIGatewayProxyEventV2;
+  expect(await handle(knownPlanEvent)).toMatchObject({ statusCode: 200 });
+  expect(await handle(historicalEvent)).toMatchObject({ statusCode: 200 });
+  expect(read).toHaveBeenCalledTimes(2);
+  expect(read).toHaveBeenNthCalledWith(1, {
+    userId: 'viewer',
+    securityRevision: 4,
+    budgetId,
+    request: { method: 'known-plan' },
+  });
+  expect(read).toHaveBeenNthCalledWith(2, {
+    userId: 'viewer',
+    securityRevision: 4,
+    budgetId,
+    request: { method: 'historical', includeNonBudgetedHistory: true },
+  });
+});
+
+it('allows a shared budget request from an active member', async () => {
+  const read = vi.spyOn(forecast, 'readFinanceBudgetForecast').mockResolvedValue({
+    budgetId,
+    window: { basis: 'custom', dateFrom: '2026-11-01', dateTo: '2026-11-30' },
+    asOfDate: '2026-11-22',
+    timeZone: 'UTC',
+    sourceAsOf: '2026-11-22T12:00:00.000Z',
+    sourceRevision: 'shared-revision',
+    coverage: 'partial',
+    method: 'historical',
+    status: 'insufficient-history',
+    includeNonBudgetedHistory: false,
+    observed: { dateFrom: '2026-05-01', dateTo: '2026-10-31', coveredMonths: 0 },
+    currencies: [],
+  });
+  const authorize = vi.fn().mockResolvedValue(visit);
+  const handle = createFinanceHandler(undefined, authorize);
+  expect(await handle(event())).toMatchObject({ statusCode: 200 });
+  expect(read).toHaveBeenCalledWith({
+    userId: 'viewer',
+    securityRevision: 4,
+    budgetId,
+    request: { method: 'historical' },
+  });
+});

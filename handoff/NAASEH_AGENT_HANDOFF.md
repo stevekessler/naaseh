@@ -76,7 +76,7 @@ Completed (per the continuation branch’s own handoff and validation records):
 - Forecast: bounded date-indexed reads, known-plan arithmetic, historical
   estimates with incomplete-coverage labeling, explicit-submission-only.
 
-Remaining (21 tasks, checked on the continuation branch):
+Remaining (20 tasks, checked on the continuation branch; T161 complete):
 
 - **T018** — bounded cold/warm/sparse/zero-match feasibility, Foundation
   parity/migration/infra, live storage, live cost. **Not resolved.**
@@ -89,7 +89,8 @@ Remaining (21 tasks, checked on the continuation branch):
   entryContext replay, cross-device coverage, measured 4x CPU/10 Mbps/100 ms
   iterations, two-representative-user timing, structured-event redaction,
   repricing, required-command measurement, docs, final diff review, release gates.
-- **T161, T166** — forecast security/browser fixtures and forecast acceptance.
+- **T166** — forecast acceptance (reference/contract/security/component/browser
+  checks pass; bounded performance/cost evidence and user-doc updates remain).
 
 The preserved working branch (98/166) is **not** the latest status; it is a
 strictly older checkpoint whose Finance work is contained in the continuation
@@ -134,7 +135,7 @@ still be supplied later, but continuing does not depend on it.
   516 files in 66.98 s** (Node 24.22.2). Quick browser suite discovered 31
   cases; preview listener denied at ~3.7 s in the restricted session — no
   browser case ran at that checkpoint. Targeted desktop selection discovered
-  36 cases; preview denied. T161/T166/T018 remain open.
+  36 cases; preview denied. T166/T018 remain open.
 - Working branch (00ba439a): 98/166. November 15 checkpoint: required
   validation passed **1,946 tests / 498 files / 68.24 s**; Steve ran the
   dedicated dashboard suite in macOS Terminal (8/8 Chromium/WebKit).
@@ -151,12 +152,17 @@ still be supplied later, but continuing does not depend on it.
 | `npm run validate` | **2,050 tests in 516 files, exit 0** (runtime gate, typecheck, lint, tests, builds) | **71.68 s real** (267.39 user / 51.50 sys) |
 | `npm run test:e2e:quick` | **31/31 passed** (Chromium, required selection unchanged) | **30.91 s real** (42.33 user / 8.35 sys) |
 | Dedicated Finance browser journeys | **36/36 passed** — 18 cases × Chromium + WebKit (`finance-dashboard`, `finance-spend-report`, `finance-receipts`, `finance-expense-task-links`, `finance-forecast`) | **33.19 s real** (32.50 user / 7.24 sys) |
+| Forecast security fixtures (T161) | **7/7 passed** (private/shared membership, admin-without-override, PIN/lock, cached-source collision, insufficient history, offline) | 0.4 s |
+| Forecast browser cases (T161) | **4/4 passed** (2 cases × Chromium + WebKit) | 10.9 s real |
+| Forecast contract/integration/component | **9/9 passed** (3 files) | — |
 
 Both runs were on the exact consolidated baseline (continuation branch +
 preserved Apple identifier + preserved handoff/bundle/script files). The
 dedicated Finance journeys are the first recorded browser pass on this
 baseline — the continuation branch's checkpoint recorded the preview listener
-as denied and no browser case as run. The forecast journey now passes. The quick
+as denied and no browser case as run. The forecast journey now passes.
+Required validation was re-run after the T161 fixtures: **2,054 tests in 516
+files, exit 0**. The quick
 suite logs vite proxy connection-refused errors against the un-started API at
 port 3000; this is expected in this session and did not fail any case.
 
@@ -175,7 +181,7 @@ timeouts, retries, projects and the required selection are unchanged.
    arithmetic or mocked storage. The projected receipt-retention sensitivity
    exceeds $6.50/month by month 24 in historical estimates. Do not treat this
    as passed.
-2. **T161/T166 and T148–T159 remain open** and need their own evidence. The
+2. **T166 and T148–T159 remain open** and need their own evidence. The
    browser journeys now pass (36/36), but the full matrix, cross-device
    (iPhone/iPad), throttled 4x CPU/10 Mbps/100 ms performance, two-representative-user
    timed acceptance and structured-event redaction checks remain open.
@@ -188,9 +194,8 @@ timeouts, retries, projects and the required selection are unchanged.
 Continue the continuation branch (`codex/finance-continuation-20261122`,
 `ff371100`) as the baseline. In priority order:
 
-1. Run the full browser matrix and the dedicated Finance journeys in an
-   environment where the preview server can bind, and record actual counts in
-   the validation records (T126, T123, T161, T166, T151–T153).
+1. Run the full browser matrix and record actual counts in the validation
+   records (T126, T123, T166, T151–T153). T161 is complete.
 2. Continue the remaining open tasks in dependency order — T129/T132/T133
    (widget queries and sync), T140 (trends), T144/T147 (Spend Report), then
    the T148–T159 final-acceptance set — keeping the sync/session work on the
@@ -238,7 +243,7 @@ Then: use Node 24 (fnm exec --using=v24.18.0). The dedicated Finance
 browser journeys now pass 36/36 (Chromium + WebKit); the quick suite passes
 31/31 and required validation passes 2,050 tests in 516 files. Re-run and
 record actual counts in the validation records. Continue T129/T132/T133, T140,
-T144/T147, then T148–T159, T161/T166. Keep the required PR target at ten
+T144/T147, then T148–T159, T166. Keep the required PR target at ten
 minutes or less; do not add tests to the required quick selection without
 before/after counts and timings. T018 live performance/cost remains unresolved
 unless an isolated AWS target and live evidence are provided. Do not deploy,

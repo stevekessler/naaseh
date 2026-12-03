@@ -109,3 +109,77 @@ test('shows forecasts for opted-in budgets and requires explicit expanded histor
   await expect(forecast.getByText(/Reconnect to run a forecast/)).toBeVisible();
   await expect(forecast.getByText(/Insufficient history/)).toHaveCount(0);
 });
+
+test('runs a budget forecast from the dashboard for a flagged budget', async ({ page }) => {
+  await mockUnprotectedFinanceSecurity(page, { role: 'user' });
+  await mockSuccessfulSync(page);
+  await mockFinanceSnapshotEvidence(page, { allowProoflessPull: true });
+  await page.route('**/api/v1/finance/accounts', (route) =>
+    route.fulfill({ headers: financeSnapshotFixtureHeaders, json: { items: [] } }),
+  );
+  await page.route(/\/api\/v1\/finance\/upcoming-expenses\?timeZone=/u, (route) =>
+    route.fulfill({ headers: financeSnapshotFixtureHeaders, json: { items: [] } }),
+  );
+  await page.route('**/api/v1/finance/dashboard-preferences', (route) =>
+    route.fulfill({
+      json: {
+        flags: [{ targetKind: 'budget', targetId: budgetId, included: true, version: 1 }],
+        settings: { upcomingCount: 10, version: 0 },
+      },
+    }),
+  );
+  await page.route('**/api/v1/finance/dashboard/budgets/' + budgetId, (route) =>
+    route.fulfill({
+      json: {
+        id: budgetId,
+        name: budget.name,
+        startDate: budget.startDate,
+        endDate: budget.endDate,
+        items: [],
+        accountIds: [],
+        complete: true,
+      },
+    }),
+  );
+  const requests: string[] = [];
+  await page.route('**/api/v1/finance/budgets/' + budgetId + '/forecast', (route) => {
+    const body = route.request().postDataJSON() as { method: string; includeNonBudgetedHistory: boolean };
+    requests.push(body.method);
+    return route.fulfill({
+      json: {
+        ...body,
+        budgetId,
+        asOfDate: '2026-11-22',
+        sourceAsOf: '2026-11-22T12:00:00.000Z',
+        sourceRevision: 'fixture-revision',
+        window: { dateFrom: budget.startDate, dateTo: budget.endDate, basis: 'budget' },
+        coverage: 'complete',
+        status: 'ready',
+        currencies: [],
+      },
+    });
+  });
+  await page.route('**/api/v1/finance/categories', (route) =>
+    route.fulfill({ headers: financeSnapshotFixtureHeaders, json: { items: [] } }),
+  );
+  await page.route('**/api/v1/finance/merchants', (route) =>
+    route.fulfill({ headers: financeSnapshotFixtureHeaders, json: { items: [] } }),
+  );
+  await page.route('**/api/v1/users/directory', (route) =>
+    route.fulfill({ json: { items: [] } }),
+  );
+  await page.route('**/api/v1/groups', (route) =>
+    route.fulfill({ json: { items: [] } }),
+  );
+
+  await signIn(page);
+  await page.goto('/finance');
+  const summary = page.getByText('Forecast for Household budget');
+  await expect(summary).toBeVisible();
+  await summary.click();
+  const forecast = page.getByRole('region', { name: 'Budget forecast', exact: true });
+  await expect(forecast).toBeVisible();
+  await forecast.getByRole('button', { name: 'Run forecast' }).click();
+  await expect(forecast.getByRole('heading', { name: 'Known-plan forecast' })).toBeVisible();
+  expect(requests).toEqual(['known-plan']);
+});
