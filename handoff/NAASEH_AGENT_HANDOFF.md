@@ -155,6 +155,11 @@ still be supplied later, but continuing does not depend on it.
 | Forecast security fixtures (T161) | **7/7 passed** (private/shared membership, admin-without-override, PIN/lock, cached-source collision, insufficient history, offline) | 0.4 s |
 | Forecast browser cases (T161) | **4/4 passed** (2 cases × Chromium + WebKit) | 10.9 s real |
 | Forecast contract/integration/component | **9/9 passed** (3 files) | — |
+| Dashboard web/integration/security | **22/22 passed** (4 files) | — |
+| Dashboard browser journeys | **5/5 Chromium + 5/5 WebKit** | — |
+| Trend domain cases | **2/2 passed** | — |
+| Spend report integration | **26/26 passed** (3 files) | — |
+| Spend report browser | **2/2 Chromium + 2/2 WebKit** | — |
 
 Both runs were on the exact consolidated baseline (continuation branch +
 preserved Apple identifier + preserved handoff/bundle/script files). The

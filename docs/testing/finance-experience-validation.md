@@ -24,6 +24,28 @@ T161 is complete. T166 remains open for the bounded performance/cost evidence
 and user-doc updates; the forecast reference/contract/security/component/browser
 checks all pass. T018 remains open for live storage and cost acceptance.
 
+## December 2 dashboard widget and trend evidence (T133/T140 partial)
+
+Personal-flag/widget/security/browser checks and trend domain/integration
+checks were run on the consolidated baseline. Dashboard web/integration/security
+cases pass 22/22; the dashboard browser journeys pass 5/5 in both Chromium and
+WebKit (one WebKit navigation race on the first attempt, passed on rerun). The
+trend domain cases pass 2/2 and the Spend report integration cases pass 26/26.
+The dashboard browser journey covers currency-separated trend values and
+calendar period/account-scope switching.
+
+| Check | Result |
+| --- | --- |
+| Dashboard web/integration/security | 22/22 passed (4 files) |
+| Dashboard browser journeys | 5/5 Chromium + 5/5 WebKit |
+| Trend domain cases | 2/2 passed |
+| Spend report integration | 26/26 passed (3 files) |
+| Spend report browser | 2/2 Chromium + 2/2 WebKit |
+
+T133/T140 remain open for: cross-device (iPhone/iPad) preference and landing
+evidence, normal summary read measurements, and missing-history/zero-period
+behavior records. T018 remains open for live storage and cost acceptance.
+
 ## November 22 forecast endpoint and views
 
 T163–T165 add bounded date-indexed and canonical point reads to the existing
