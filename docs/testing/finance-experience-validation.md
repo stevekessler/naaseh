@@ -24,6 +24,22 @@ T161 is complete. T166 remains open for the bounded performance/cost evidence
 and user-doc updates; the forecast reference/contract/security/component/browser
 checks all pass. T018 remains open for live storage and cost acceptance.
 
+## December 5 dashboard cache evidence (T132)
+
+T132 adds direct coverage for the authorized cached widget data path in
+`apps/web/src/features/finance/dashboard/dashboard-cache.ts`. The cache
+derives active accounts with stale freshness, hides revoked/invalid records,
+and derives expenses only for visible accounts and non-tombstone budgets.
+
+| Check | Result |
+| --- | --- |
+| Dashboard cache cases | 2/2 passed (1 file) |
+| Dashboard/lock/snapshot cases | 47/47 passed (4 files) |
+| Required validation | 2,056 tests in 517 files, exit 0 |
+
+T132 is complete. T129 remains open for its live widget-value measurements;
+T133/T140/T144/T147 remain open for cross-device evidence and timing records.
+
 ## December 2 dashboard widget and trend evidence (T133/T140 partial)
 
 Personal-flag/widget/security/browser checks and trend domain/integration
