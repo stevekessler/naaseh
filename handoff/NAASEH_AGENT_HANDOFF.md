@@ -76,12 +76,12 @@ Completed (per the continuation branch’s own handoff and validation records):
 - Forecast: bounded date-indexed reads, known-plan arithmetic, historical
   estimates with incomplete-coverage labeling, explicit-submission-only.
 
-Remaining (20 tasks, checked on the continuation branch; T161 complete):
+Remaining (19 tasks, checked on the continuation branch; T161 and T132 complete):
 
 - **T018** — bounded cold/warm/sparse/zero-match feasibility, Foundation
   parity/migration/infra, live storage, live cost. **Not resolved.**
-- **T129, T132, T133** — source-filtered widget queries, owner-only flag sync,
-  personal-flag/widget/browser evidence.
+- **T129, T133** — source-filtered widget queries (live target) and
+  personal-flag/widget/browser evidence (cross-device gap).
 - **T140** — trend domain/integration/browser checks.
 - **T144, T147** — Spend report status/completion and full ledger/allocation
   total acceptance.
@@ -157,6 +157,8 @@ still be supplied later, but continuing does not depend on it.
 | Forecast contract/integration/component | **9/9 passed** (3 files) | — |
 | Dashboard web/integration/security | **22/22 passed** (4 files) | — |
 | Dashboard browser journeys | **5/5 Chromium + 5/5 WebKit** | — |
+| Dashboard cache cases (T132) | **2/2 passed** (1 file) | — |
+| Dashboard/lock/snapshot cases | **47/47 passed** (4 files) | — |
 | Trend domain cases | **2/2 passed** | — |
 | Spend report integration | **26/26 passed** (3 files) | — |
 | Spend report browser | **2/2 Chromium + 2/2 WebKit** | — |
@@ -167,7 +169,8 @@ dedicated Finance journeys are the first recorded browser pass on this
 baseline — the continuation branch's checkpoint recorded the preview listener
 as denied and no browser case as run. The forecast journey now passes.
 Required validation was re-run after the T161 fixtures: **2,054 tests in 516
-files, exit 0**. The quick
+files, exit 0**. After the T132 cache fixtures: **2,056 tests in 517 files,
+exit 0**. The quick
 suite logs vite proxy connection-refused errors against the un-started API at
 port 3000; this is expected in this session and did not fail any case.
 
@@ -201,7 +204,7 @@ Continue the continuation branch (`codex/finance-continuation-20261122`,
 
 1. Run the full browser matrix and record actual counts in the validation
    records (T126, T123, T166, T151–T153). T161 is complete.
-2. Continue the remaining open tasks in dependency order — T129/T132/T133
+2. Continue the remaining open tasks in dependency order — T129/T133
    (widget queries and sync), T140 (trends), T144/T147 (Spend Report), then
    the T148–T159 final-acceptance set — keeping the sync/session work on the
    preserved working branch separately reviewable.
@@ -247,7 +250,7 @@ prerequisite for continuing. Do not mistake the November 22 handoff for it.
 Then: use Node 24 (fnm exec --using=v24.18.0). The dedicated Finance
 browser journeys now pass 36/36 (Chromium + WebKit); the quick suite passes
 31/31 and required validation passes 2,050 tests in 516 files. Re-run and
-record actual counts in the validation records. Continue T129/T132/T133, T140,
+record actual counts in the validation records. Continue T129/T133, T140,
 T144/T147, then T148–T159, T166. Keep the required PR target at ten
 minutes or less; do not add tests to the required quick selection without
 before/after counts and timings. T018 live performance/cost remains unresolved
