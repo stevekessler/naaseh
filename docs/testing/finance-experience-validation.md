@@ -24,6 +24,34 @@ T161 is complete. T166 remains open for the bounded performance/cost evidence
 and user-doc updates; the forecast reference/contract/security/component/browser
 checks all pass. T018 remains open for live storage and cost acceptance.
 
+## December 5 dashboard, trend and Spend report evidence (T129/T133/T140/T144/T147)
+
+The consolidated baseline passes the dashboard, trend and Spend report checks.
+Dashboard web/integration/security cases pass 22/22; the dashboard browser
+journeys pass 5/5 in both Chromium and WebKit; the trend domain cases pass
+2/2; the Spend report integration cases pass 38/38 and the browser journeys
+pass 4/4 in both Chromium and WebKit. The Spend report uses the shared spend
+predicates and the query runtime's version-vector invalidation; no user paging
+dependency exists.
+
+| Check | Result |
+| --- | --- |
+| Dashboard web/integration/security | 22/22 passed (4 files) |
+| Dashboard browser journeys | 5/5 Chromium + 5/5 WebKit |
+| Dashboard cache cases | 2/2 passed (1 file) |
+| Trend domain cases | 2/2 passed |
+| Spend report integration | 38/38 passed (4 files) |
+| Spend report browser | 4/4 passed (2 cases × Chromium + WebKit) |
+| Required validation | 2,056 tests in 517 files, exit 0 |
+
+T129 remains open for its live widget-value measurements (actual widget
+values/confirmed empty <=2s). T133 remains open for cross-device
+(iPhone/iPad) preference and landing evidence. T140 remains open for normal
+summary read measurements and missing-history/zero-period records. T144
+remains open for its live <=2s/<=10s measurements. T147 remains open for
+cold useful-content and full-completion timings. T018 remains open for live
+storage and cost acceptance.
+
 ## December 5 dashboard cache evidence (T132)
 
 T132 adds direct coverage for the authorized cached widget data path in
