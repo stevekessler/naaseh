@@ -24,6 +24,25 @@ T161 is complete. T166 remains open for the bounded performance/cost evidence
 and user-doc updates; the forecast reference/contract/security/component/browser
 checks all pass. T018 remains open for live storage and cost acceptance.
 
+## December 5 full browser matrix (T126/T123/T151)
+
+The full browser matrix was run on the consolidated baseline with Node 24.18.0
+and Playwright 1.64.1. All four projects (Chromium, WebKit, iPhone, iPad) were
+selected; the desktop-only Finance journeys are skipped on the mobile projects
+by design (the desktopOnly helper). The matrix passed without a retry.
+
+| Check | Result |
+| --- | --- |
+| Full browser matrix | 502 passed / 56 skipped (8.2 min real) |
+| Projects | Chromium, WebKit, iPhone, iPad |
+| Failures | 0 |
+
+T126/T123 are complete for the desktop projects (the dashboard journeys pass
+in both Chromium and WebKit). T151 is partially complete: the Finance journeys
+run across all four projects, but the desktop-only journeys are skipped on the
+mobile projects by design, and the throttled 4x CPU/10 Mbps/100 ms runs
+(T152) and two-representative-user timed acceptance (T153) remain open.
+
 ## December 5 dashboard, trend and Spend report evidence (T129/T133/T140/T144/T147)
 
 The consolidated baseline passes the dashboard, trend and Spend report checks.
