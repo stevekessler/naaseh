@@ -10,6 +10,7 @@ import {
   defaultUrgency,
   urgencySchema,
   taskInputSchema,
+  taskLinkSchema,
   taskSchema,
   memoDocumentSchema,
   postItColorSchema,
@@ -119,17 +120,10 @@ export const rememberedBrowserRenameRequestSchema = z
   .object({ label: z.string().trim().min(1).max(80) })
   .strict();
 export const taskCreateSchema = taskInputSchema;
-const taskLinkUrlSchema = z
-  .string()
-  .url()
-  .refine(
-    (value) => ['http:', 'https:'].includes(new URL(value).protocol),
-    'Task links must use HTTP or HTTPS.',
-  );
 export const taskPatchSchema = z
   .object({
     label: z.string().trim().min(1).max(300).optional(),
-    link: taskLinkUrlSchema.or(z.literal('')).optional(),
+    link: taskLinkSchema.or(z.literal('')).optional(),
     memo: z.string().max(50_000).optional(),
     memoDocument: memoDocumentSchema.nullable().optional(),
     memoHidden: z.boolean().optional(),
