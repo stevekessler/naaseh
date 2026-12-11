@@ -13,7 +13,7 @@ export function CompactLink({ href, className }: { href: string; className?: str
     <a
       className={className}
       href={href}
-      target="_blank"
+      target={/^codex:\/\//i.test(href) ? undefined : '_blank'}
       rel="noreferrer noopener"
       title={href}
       onClick={(event) => event.stopPropagation()}
