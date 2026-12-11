@@ -1,8 +1,8 @@
-import type { Task } from '@naaseh/domain';
+import { taskLinkSchema, type Task } from '@naaseh/domain';
 export function safeTaskUrl(value: string | undefined): string | undefined {
   if (!value) return;
-  const url = new URL(value);
-  if (url.protocol !== 'https:') throw new Error('Task links must use HTTPS.');
+  const url = new URL(taskLinkSchema.parse(value));
+  if (url.protocol === 'http:') throw new Error('Task links must use HTTPS or codex://.');
   return url.toString();
 }
 export function assertNoCycle(

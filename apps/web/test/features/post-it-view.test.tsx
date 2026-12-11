@@ -31,6 +31,14 @@ describe('post-it task view', () => {
     expect(html).toContain('href="https://example.com/a/very/long/task/link/that/is/compact"');
     expect(html).toContain('example.com/a/very/long/task/link');
   });
+  it('renders Codex task links without opening a new browser tab', () => {
+    const link = 'codex://threads/example';
+    const task = createTask({ label: 'Open Codex', link }, 'steve');
+    const html = renderToStaticMarkup(<PostItNote task={task} complete={() => undefined} />);
+    expect(html).toContain('href="codex://threads/example"');
+    expect(html).not.toContain('target="_blank"');
+  });
+
   it('renders readable category colors and the completion animation state', () => {
     const open = createTask(
       { label: 'Open task', categoryId: 'calls', groupId: 'family' },
