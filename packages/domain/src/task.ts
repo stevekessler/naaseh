@@ -17,16 +17,20 @@ export const postItColorSchema = z.enum(['yellow', 'pink', 'blue', 'green', 'pur
 export const taskRepeatUnitSchema = z.enum(['day', 'week', 'month']);
 export type TaskRepeatUnit = z.infer<typeof taskRepeatUnitSchema>;
 export type PostItColor = z.infer<typeof postItColorSchema>;
-const taskLinkSchema = z
+export const taskLinkSchema = z
   .string()
   .url()
   .refine((value) => {
     try {
-      return ['http:', 'https:'].includes(new URL(value).protocol);
+      const url = new URL(value);
+      if (url.protocol === 'codex:') {
+        return /^codex:\/\//i.test(value) && (url.hostname !== '' || url.pathname.length > 1);
+      }
+      return ['http:', 'https:'].includes(url.protocol);
     } catch {
       return false;
     }
-  }, 'Task links must use HTTP or HTTPS.');
+  }, 'Task links must use HTTP, HTTPS, or codex:// with a destination.');
 
 const taskObjectSchema = z
   .object({
