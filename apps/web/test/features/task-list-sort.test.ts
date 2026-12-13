@@ -1,5 +1,5 @@
 import type { CategoryRecord, Project, Task } from '@naaseh/domain';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   sortTasksForTable,
   type TaskListSortKey,
@@ -46,6 +46,40 @@ const tasks = [
 ];
 
 describe('task list sorting', () => {
+  it('orders the default table by overdue priority, then upcoming date and priority', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 12, 12));
+
+    try {
+      const nextDay = new Date(2026, 11, 13, 17).toISOString();
+      const defaultOrder = [
+        task('Undated critical', { urgency: 'critical' }),
+        task('Future critical', { urgency: 'critical', dueKind: 'date', dueDate: '2026-12-14' }),
+        task('Upcoming medium', { dueKind: 'timed', dueAt: nextDay }),
+        task('Overdue medium', { dueKind: 'date', dueDate: '2026-12-10' }),
+        task('Upcoming high', { urgency: 'high', dueKind: 'timed', dueAt: nextDay }),
+        task('Overdue high', {
+          urgency: 'high',
+          dueKind: 'timed',
+          dueAt: new Date(2026, 11, 12, 9).toISOString(),
+        }),
+      ];
+
+      expect(
+        sortTasksForTable(defaultOrder, undefined, categories, projects).map(({ label }) => label),
+      ).toEqual([
+        'Overdue high',
+        'Overdue medium',
+        'Upcoming high',
+        'Upcoming medium',
+        'Future critical',
+        'Undated critical',
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('sorts timed tasks by their local due date before later date-only tasks', () => {
     const mixedDueTasks = [
       task('Later date only', {
