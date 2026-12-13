@@ -5,19 +5,22 @@ simplified without accidentally changing a different screen.
 
 ## Tasks and Post-its
 
-The automatic order is shared by the task list and Post-it view:
+The task table's automatic order is:
 
-1. Tasks due today or earlier come before tasks due later or without a date. Within this group, the
-   earliest due date comes first.
-2. After due and overdue work, tasks in the Personal Stack follow their overall stack rank.
-3. Unstacked work comes after stack-ranked work. Unstacked work with a due date is ordered by due
-   date first; undated ties are ordered newest-created first. Stable ID breaks exact ties.
+1. Overdue tasks come first, from highest to lowest priority. Equal priorities sort by due date and
+   time, earliest first.
+2. Upcoming tasks sort by calendar due date, earliest first. On the same date, higher priorities come
+   first, followed by earlier due times within each priority.
+3. Undated tasks come last. Tasks in the Personal Stack follow their overall stack rank, followed by
+   unstacked tasks in newest-created order.
+
+The Post-it view shows past calendar dates first, then tasks by overall stack rank, followed by
+unstacked tasks in due-date order. Undated unstacked tasks appear newest-created first.
 
 The task table can override that order by Due date, Category, Project, or Priority. The first click is
-ascending and the second is descending. Empty values are always last. Ties retain the automatic
-order above. Category uses the task's Category, or its Project's Category when the task has no direct
-Category. Priority order is Low, Medium, High, Critical when ascending and the reverse when
-descending.
+ascending and the second is descending. Empty values are always last. Category uses the task's
+Category, or its Project's Category when the task has no direct Category. Priority order is Low,
+Medium, High, Critical when ascending and the reverse when descending.
 
 A manual task-table sort is stored in this browser and survives navigation and browser restart.
 **Reset sort** removes it and returns to the automatic order. The manual table sort does not reorder
