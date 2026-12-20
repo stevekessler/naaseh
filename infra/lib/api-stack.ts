@@ -536,6 +536,12 @@ export function createApplicationApi(
     [apigwv2.HttpMethod.POST],
     auth,
   );
+  route(
+    'TaskIntegration',
+    '/api/v1/tasks',
+    [apigwv2.HttpMethod.GET, apigwv2.HttpMethod.POST],
+    task,
+  );
   const [linkTitlesRoute] = route(
     'LinkTitlesIntegration',
     '/api/v1/link-titles',
@@ -546,12 +552,6 @@ export function createApplicationApi(
   stage.routeSettings = {
     'POST /api/v1/link-titles': { ThrottlingBurstLimit: 10, ThrottlingRateLimit: 5 },
   };
-  route(
-    'TaskIntegration',
-    '/api/v1/tasks',
-    [apigwv2.HttpMethod.GET, apigwv2.HttpMethod.POST],
-    task,
-  );
   route(
     'TaskItemIntegration',
     '/api/v1/tasks/{taskId}',
