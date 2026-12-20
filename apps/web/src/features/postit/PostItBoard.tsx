@@ -77,6 +77,7 @@ export function PostItBoard({
       {editing && onUpdate ? (
         <TaskEditDialog
           task={editing}
+          {...(csrfToken ? { csrfToken } : {})}
           categories={categories}
           projects={projects}
           assignees={assignees}

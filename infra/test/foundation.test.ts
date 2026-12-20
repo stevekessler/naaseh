@@ -130,6 +130,9 @@ describe('foundation infrastructure', () => {
         ThrottlingBurstLimit: 100,
         ThrottlingRateLimit: 50,
       },
+      RouteSettings: {
+        'POST /api/v1/link-titles': { ThrottlingBurstLimit: 10, ThrottlingRateLimit: 5 },
+      },
       AccessLogSettings: Match.objectLike({
         Format: Match.serializedJson({
           requestId: '$context.requestId',
@@ -147,6 +150,10 @@ describe('foundation infrastructure', () => {
     });
     template.hasResourceProperties('AWS::ApiGatewayV2::Route', {
       RouteKey: 'POST /api/v1/auth/login',
+    });
+    template.hasResourceProperties('AWS::ApiGatewayV2::Route', {
+      RouteKey: 'POST /api/v1/link-titles',
+      AuthorizationType: 'CUSTOM',
     });
     for (const route of [
       'POST /api/v1/sync/push',

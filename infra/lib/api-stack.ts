@@ -55,7 +55,7 @@ export function createHttpApi(scope: Construct) {
       responseLength: '$context.responseLength',
     }),
   };
-  return { api, accessLogs };
+  return { api, accessLogs, stage: resource };
 }
 
 export function createApplicationApi(
@@ -429,7 +429,7 @@ export function createApplicationApi(
     schedule: events.Schedule.rate(Duration.hours(1)),
     targets: [new eventTargets.LambdaFunction(attachmentReconcile)],
   });
-  const { api } = createHttpApi(scope);
+  const { api, stage } = createHttpApi(scope);
   const sessionAuthorizer = new authorizers.HttpLambdaAuthorizer(
     'SessionAuthorizer',
     authorizerFunction,
@@ -542,6 +542,16 @@ export function createApplicationApi(
     [apigwv2.HttpMethod.GET, apigwv2.HttpMethod.POST],
     task,
   );
+  const [linkTitlesRoute] = route(
+    'LinkTitlesIntegration',
+    '/api/v1/link-titles',
+    [apigwv2.HttpMethod.POST],
+    task,
+  );
+  stage.addDependency(linkTitlesRoute!.node.defaultChild as apigwv2.CfnRoute);
+  stage.routeSettings = {
+    'POST /api/v1/link-titles': { ThrottlingBurstLimit: 10, ThrottlingRateLimit: 5 },
+  };
   route(
     'TaskItemIntegration',
     '/api/v1/tasks/{taskId}',

@@ -13,6 +13,7 @@ import {
   localDueToInstant,
   memoDocumentText,
   plainMemoDocument,
+  taskLinkSchema,
   type CategoryRecord,
   type MemoDocument,
   type Project,
@@ -39,6 +40,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { loadTaskDueDefaults } from '../../db/preferences-repository.js';
 import { relativeDueValue } from './due-value.js';
 import { DueDateField, type DueDateValue } from './DueDateField.js';
+import { resolveLinkTitle } from '../link-title.js';
 
 const MemoEditor = lazy(() =>
   import('../memos/MemoEditor.js').then(({ MemoEditor }) => ({ default: MemoEditor })),
@@ -171,6 +173,16 @@ export function TaskForm({
     const form = event.currentTarget;
     const data = new FormData(form);
     const value = (name: string) => String(data.get(name) ?? '').trim();
+    const label = value('label');
+    const link = value('link');
+    if (!label && !link) {
+      setSaveError('Enter a task label or a link.');
+      return;
+    }
+    if (link && !taskLinkSchema.safeParse(link).success) {
+      setSaveError('Enter an HTTP, HTTPS, or Codex link.');
+      return;
+    }
     const submittedProjectId = value('projectId');
     const submittedCategoryId =
       projects.find((item) => item.id === submittedProjectId)?.categoryId || value('categoryId');
@@ -183,13 +195,16 @@ export function TaskForm({
     setSaving(true);
     setSaveError('');
     try {
+      const resolvedLabel =
+        createdTask?.label || label || (await resolveLinkTitle(link, csrfToken));
+      if (!form.isConnected) return;
       const saved =
         createdTask ??
         (await save({
-          label: value('label'),
+          label: resolvedLabel,
           memo: memoDocumentText(memoDocument),
           memoDocument,
-          link: value('link'),
+          link,
           ...(dueKind === 'date' && dueDate ? { dueKind, dueDate } : {}),
           ...(dueKind === 'timed' && dueDate && dueTime
             ? { dueKind, dueAt: dueAt ?? localDueToInstant(dueDate, dueTime).dueAt }
@@ -252,7 +267,12 @@ export function TaskForm({
     <form className="task-form" onSubmit={submit}>
       <label>
         Task label
-        <input name="label" required maxLength={300} defaultValue={task?.label} />
+        <input
+          name="label"
+          maxLength={300}
+          placeholder="Leave blank to use the link title"
+          defaultValue={task?.label}
+        />
       </label>
       <div className="task-quick-fields">
         <label>
