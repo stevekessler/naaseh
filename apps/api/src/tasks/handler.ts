@@ -25,6 +25,7 @@ import { recordTaskAdminRead } from './telemetry.js';
 import { resolveProjectAssignment } from '../projects/project-service.js';
 import { notifyStackMembershipWorkChange } from '../ranking/stack-membership-lifecycle.js';
 import { assertAuthorizedGroupSelection } from '../groups/group-selection-authorization.js';
+import { resolveLinkTitleRequest } from '../link-titles/handler.js';
 
 async function handle(event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> {
   const correlationId = event.requestContext.requestId || randomUUID();
@@ -255,6 +256,7 @@ async function handle(event: APIGatewayProxyEventV2): Promise<APIGatewayProxyRes
 
 export const handler: APIGatewayProxyHandlerV2 = async (event) => {
   try {
+    if (event.routeKey === 'POST /api/v1/link-titles') return await resolveLinkTitleRequest(event);
     return await handle(event);
   } catch (error) {
     const auth = (

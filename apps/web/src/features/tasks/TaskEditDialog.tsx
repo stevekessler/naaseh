@@ -26,6 +26,7 @@ export function taskEditPatch(input: TaskInput, task: Task): Partial<Task> {
 
 export function TaskEditDialog({
   task,
+  csrfToken,
   categories,
   projects,
   assignees,
@@ -37,6 +38,7 @@ export function TaskEditDialog({
   secondaryContent,
 }: {
   task: Task;
+  csrfToken?: string;
   categories: readonly CategoryRecord[];
   projects: readonly Project[];
   assignees: readonly AssigneeOption[];
@@ -103,6 +105,7 @@ export function TaskEditDialog({
         <fieldset disabled={busy}>
           <TaskForm
             task={task}
+            {...(csrfToken ? { csrfToken } : {})}
             attachments={primaryContent}
             nestedDialogs
             categories={categories}

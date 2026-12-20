@@ -75,6 +75,7 @@ export function TaskListPage({
         <>
           <TaskEditDialog
             task={selected}
+            csrfToken={csrfToken}
             categories={categories}
             projects={projects}
             assignees={assignees}

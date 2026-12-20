@@ -265,6 +265,7 @@ export function PersonalStackPage({
       {editing && updateTask ? (
         <TaskEditDialog
           task={editing}
+          {...(csrfToken ? { csrfToken } : {})}
           categories={categories}
           projects={projectRecords}
           assignees={assignees}

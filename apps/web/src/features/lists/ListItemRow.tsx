@@ -11,6 +11,7 @@ import type { NewListItem } from './ListItems.js';
 import { formatCalendarDate } from '../tasks/due-value.js';
 import { AttachmentPanelForParent } from '../attachments/AttachmentPanelForParent.js';
 import { parseFileLinks } from './file-links.js';
+import { resolveLinkTitle } from '../link-title.js';
 import { CompactLink } from '../../components/CompactLink.js';
 import { MemoEditor } from '../memos/MemoEditor.js';
 import { LinkifiedText, MemoDocumentView } from '../memos/MemoDocumentView.js';
@@ -62,6 +63,38 @@ export function ListItemRow({
     item.memoDocument ?? plainMemoDocument(item.memo ?? ''),
   );
   const [editorError, setEditorError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  async function saveItem() {
+    if (saving) return;
+    const memo = memoDocumentText(draftMemoDocument);
+    if (memo.length > 2000) {
+      setEditorError('List item memos cannot exceed 2,000 characters.');
+      return;
+    }
+    setEditorError('');
+    setSaving(true);
+    try {
+      const fileLinks = parseFileLinks([draftLink, ...savedLinks.slice(1)].join('\n'));
+      const link = fileLinks[0];
+      const label = draftName.trim() || (link ? await resolveLinkTitle(link, csrfToken) : '');
+      if (!label) {
+        setEditorError('Enter an item name or a link.');
+        return;
+      }
+      onEdit({
+        name: label,
+        ...(draftDueDate ? { dueDate: draftDueDate } : {}),
+        ...(memo ? { memo, memoDocument: draftMemoDocument } : {}),
+        ...(fileLinks.length ? { fileLinks } : {}),
+      });
+      setEditing(false);
+    } catch (error) {
+      setEditorError(error instanceof Error ? error.message : 'The item could not be saved.');
+    } finally {
+      setSaving(false);
+    }
+  }
   const [destinationListId, setDestinationListId] = useState('');
   useEffect(() => {
     if (editing) return;
@@ -71,6 +104,7 @@ export function ListItemRow({
     setDraftMemoDocument(item.memoDocument ?? plainMemoDocument(item.memo ?? ''));
   }, [editing, item.dueDate, item.fileLinks, item.memo, item.memoDocument, name]);
   const toggleEditor = () => {
+    if (saving) return;
     if (!editing) {
       setDraftName(name);
       setDraftDueDate(item.dueDate ?? '');
@@ -194,7 +228,12 @@ export function ListItemRow({
             <div className="list-item-editor">
               <label>
                 Item name
-                <input value={draftName} onChange={(event) => setDraftName(event.target.value)} />
+                <input
+                  maxLength={300}
+                  placeholder="Leave blank to use the link title"
+                  value={draftName}
+                  onChange={(event) => setDraftName(event.target.value)}
+                />
               </label>
               {onReset && (
                 <button type="button" className="quiet" onClick={onReset}>
@@ -274,33 +313,10 @@ export function ListItemRow({
                 <button
                   className="list-item-save"
                   type="button"
-                  disabled={!draftName.trim()}
-                  onClick={() => {
-                    const memo = memoDocumentText(draftMemoDocument);
-                    if (memo.length > 2000) {
-                      setEditorError('List item memos cannot exceed 2,000 characters.');
-                      return;
-                    }
-                    let fileLinks: string[];
-                    try {
-                      fileLinks = parseFileLinks([draftLink, ...savedLinks.slice(1)].join('\n'));
-                    } catch (error) {
-                      setEditorError(
-                        error instanceof Error ? error.message : 'Enter a valid link.',
-                      );
-                      return;
-                    }
-                    setEditorError('');
-                    onEdit({
-                      name: draftName.trim(),
-                      ...(draftDueDate ? { dueDate: draftDueDate } : {}),
-                      ...(memo ? { memo, memoDocument: draftMemoDocument } : {}),
-                      ...(fileLinks.length ? { fileLinks } : {}),
-                    });
-                    setEditing(false);
-                  }}
+                  disabled={saving}
+                  onClick={() => void saveItem()}
                 >
-                  Save item
+                  {saving ? 'Saving…' : 'Save item'}
                 </button>
                 {!item.directoryItemId && (
                   <button className="quiet" type="button" onClick={onPromote}>

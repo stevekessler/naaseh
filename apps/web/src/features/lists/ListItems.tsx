@@ -10,6 +10,8 @@ import {
   type MemoDocument,
 } from '@naaseh/domain';
 import { ListItemRow } from './ListItemRow.js';
+import { parseFileLinks } from './file-links.js';
+import { resolveLinkTitle } from '../link-title.js';
 import { attachmentAccept, uploadAttachment } from '../attachments/attachment-client.js';
 import { drainSequentially } from '../../sync/sync-engine.js';
 import { db } from '../../db/database.js';
@@ -87,26 +89,27 @@ export function ListItemCreateForm({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (pending) return;
     const trimmedName = name.trim();
-    if (!trimmedName || pending) return;
-    let input: NewListItem;
-    try {
-      const memo = memoDocumentText(memoDocument);
-      if (memo.length > 2000) throw new Error('List item memos cannot exceed 2,000 characters.');
-      input = {
-        ...parseInitialListItem(name),
-        ...(dueDate ? { dueDate } : {}),
-        ...(memo ? { memo, memoDocument } : {}),
-        ...(link ? { fileLinks: [link] } : {}),
-      };
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Enter a valid amount.');
+    const trimmedLink = link.trim();
+    if (!trimmedName && !trimmedLink) {
+      setError('Enter an item name or a link.');
       return;
     }
     setError('');
     setPending(true);
     try {
-      const saved = createdItem ?? (await add(input));
+      const memo = memoDocumentText(memoDocument);
+      if (memo.length > 2000) throw new Error('List item memos cannot exceed 2,000 characters.');
+      const fileLinks = parseFileLinks(trimmedLink);
+      const saved =
+        createdItem ??
+        (await add({
+          ...parseInitialListItem(trimmedName || (await resolveLinkTitle(trimmedLink, csrfToken))),
+          ...(dueDate ? { dueDate } : {}),
+          ...(memo ? { memo, memoDocument } : {}),
+          ...(fileLinks.length ? { fileLinks } : {}),
+        }));
       if (saved && files.length && csrfToken) {
         setCreatedItem(saved);
         await drainSequentially(csrfToken);
@@ -147,7 +150,12 @@ export function ListItemCreateForm({
     <form className="list-add" onSubmit={(event) => void submit(event)}>
       <label>
         Add an item
-        <input required value={name} onChange={(event) => setName(event.target.value)} />
+        <input
+          maxLength={300}
+          placeholder="Leave blank to use the link title"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
       </label>
       <details className="list-item-options">
         <summary>Optional details</summary>
